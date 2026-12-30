@@ -8,28 +8,36 @@ const profile = {
   resume: "",
   photo: "adhikshit.png",
   bio: [
-    "I'm Adhikshit Singh, a Computer Science and Engineering undergraduate at Chitkara University, passionate about software development, problem-solving, and building practical solutions to everyday challenges.",
-    "I have hands-on experience with Java, C, Python, and JavaScript, along with frontend technologies such as HTML, CSS, React.js, and Bootstrap. I'm also familiar with SQL, MySQL, Git, GitHub, and Linux, with an academic foundation in Data Structures and Algorithms, Object-Oriented Programming, Database Management Systems, and Cybersecurity.",
-    "I believe in learning by building. Most of my projects originate from problems I personally encounter or tools I wish existed. I enjoy taking an idea from its initial concept to a functional application while focusing on usability, performance, and clean design.",
-    "My curiosity extends beyond programming into computer hardware, system optimization, emerging technologies, and artificial intelligence. Outside of technology, I enjoy gaming, chess, and strength training.",
-    "Currently, I'm expanding my knowledge of full-stack development, strengthening my problem-solving abilities, and exploring internship opportunities where I can contribute to meaningful projects and grow as a software engineer.",
+    "Most of my ideas start with a problem I run into or a tool I wish I had.",
+    "I’m Adhikshit, a Computer Science and Engineering undergraduate at Chitkara University. I learn by building things I can use. I like taking an idea from a rough concept to a working application, then refining how it looks, how fast it runs, and how easy it is to use.",
+    "I’m currently learning full-stack development and strengthening my problem-solving skills. I’m also curious about computer hardware, system optimization, and artificial intelligence.",
+    "Away from the keyboard, I enjoy chess and strength training. I’m also into gaming.",
     "My philosophy is simple — if I need something and it doesn't exist the way I want it to, I build it.",
   ],
   goal: "To become a skilled software engineer who builds innovative, scalable solutions to real-world problems while continuously learning and exploring emerging technologies.",
   location: "Rajpura, Patiala",
   education: [
     {
-      college: "[College name]",
-      degree: "[Degree and branch]",
-      years: "[Start – Graduation]",
-      grade: "",
-      coursework: "[Relevant coursework]",
+      college: "Chitkara University",
+      degree: "Computer Science and Engineering",
+      years: "Undergraduate · In progress",
+      grade: "9.02 CGPA",
+      coursework:
+        "Data Structures and Algorithms, Object-Oriented Programming, Database Management Systems, and Cybersecurity",
     },
+    { degree: "Class XII", grade: "72.4%" },
+    { degree: "Class X", grade: "92.8%" },
   ],
   skills: {
-    "Programming languages": ["[Your languages]"],
-    "Frameworks & tools": ["[Your frameworks and tools]"],
-    "Soft skills": ["[Your soft skills]"],
+    "Programming languages": ["Java", "C", "Python", "JavaScript"],
+    Frontend: ["HTML", "CSS", "React.js", "Bootstrap"],
+    Databases: ["SQL", "MySQL"],
+    "Tools & platforms": ["Git", "GitHub", "Linux"],
+    "Personal strengths": [
+      "Problem-solving",
+      "Self-directed learning",
+      "Curiosity",
+    ],
   },
   // Copy a whole object inside the array for each new project.
   projects: [
@@ -65,13 +73,17 @@ const profile = {
   ],
   experience: [
     {
-      role: "[Position]",
-      company: "[Organization]",
-      dates: "[Duration]",
-      description: "[Your work and impact]",
+      role: "Independent software development",
+      description:
+        "I build tools for everyday problems. My hands-on experience includes programming in Java, C, Python, and JavaScript and building web interfaces with HTML, CSS, React.js, and Bootstrap.",
     },
   ],
-  achievements: ["[Hackathons, awards, clubs or volunteering]"],
+  achievements: [
+    "I published this portfolio on Vercel and connected it to GitHub so that changes to the main branch deploy automatically.",
+    "My current CGPA in Computer Science and Engineering at Chitkara University is 9.02.",
+  ],
+  contact:
+    "I’m looking for a software development internship where I can contribute to a team and grow as an engineer. If you have an opportunity in mind, message me on LinkedIn.",
   email: "",
   links: {
     LinkedIn: "https://www.linkedin.com/in/adhikshit-singh-22871237b/",

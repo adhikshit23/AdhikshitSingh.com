@@ -207,7 +207,7 @@ const sections = [
     p.education
       .map(
         (e) =>
-          `<article>${row(esc(e.degree), esc(e.years))}<p>${esc(e.college)} ${esc(e.grade || "")}</p>${e.coursework ? field("Coursework", e.coursework) : ""}</article>`,
+          `<article>${row(esc(e.degree), e.grade ? `<strong class="grade">${esc(e.grade)}</strong>` : "")}${e.college ? `<p>${esc(e.college)}<br>${esc(e.years || "")}</p>` : ""}${e.coursework ? field("Coursework", e.coursework) : ""}</article>`,
       )
       .join(""),
   ],
@@ -216,7 +216,11 @@ const sections = [
     "Skills",
     Object.entries(p.skills)
       .map(([name, list], i) =>
-        row(icon(["code", "stack", "people"][i % 3]) + esc(name), tags(list)),
+        row(
+          icon(["code", "stack", "stack", "code", "people"][i] || "code") +
+            esc(name),
+          tags(list),
+        ),
       )
       .join(""),
   ],
@@ -228,7 +232,7 @@ const sections = [
     p.experience
       .map(
         (e) =>
-          `<article>${row(esc(e.role), esc(e.dates))}<p>${esc(e.company)}</p>${esc(e.description)}</article>`,
+          `<article>${row(esc(e.role), esc(e.dates || ""))}${e.company ? `<strong>${esc(e.company)}</strong>` : ""}<p>${esc(e.description)}</p></article>`,
       )
       .join("") +
       "<article><h3>Achievements</h3>" +
@@ -238,12 +242,22 @@ const sections = [
   [
     "contact",
     "Let’s talk",
-    row(
-      "Email",
-      p.email ? link(p.email, "mailto:" + p.email) : "[Your email]",
-    ) +
+    `<p>${esc(p.contact)}</p>` +
+      (p.email ? row("Email", link(p.email, "mailto:" + p.email)) : "") +
       Object.entries(p.links)
-        .map(([name, url]) => row(esc(name), link(name, url)))
+        .map(([name, url]) =>
+          row(
+            esc(name),
+            link(
+              name === "LinkedIn"
+                ? p.name
+                : name === "GitHub"
+                  ? "@" + url.split("/").filter(Boolean).pop()
+                  : name,
+              url,
+            ),
+          ),
+        )
         .join(""),
   ],
 ];

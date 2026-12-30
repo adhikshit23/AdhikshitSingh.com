@@ -1191,3 +1191,24 @@ h1 {
   min-height: 0;
   object-position: 50% 60%;
 }
+
+.grade {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  border-radius: 24px;
+  padding: 5px 16px;
+  background: color-mix(in srgb, var(--orange) 13%, var(--bg));
+}
+#skills .row {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 14px;
+}
+#contact .content > p {
+  font-size: clamp(18px, 1.5vw, 23px);
+  margin: 0 0 32px;
+  color: var(--ink);
+}
+#experience h2 {
+  font-size: clamp(31px, 3.05vw, 46px);
+}
