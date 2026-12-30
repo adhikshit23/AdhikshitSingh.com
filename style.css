@@ -1342,3 +1342,15 @@ dialog .screen img {
     animation: rise 0.4s var(--ease);
   }
 }
+
+/* Keep the controls stationary across terminal captures of different heights. */
+.terminal .screen {
+  background: #101820;
+  aspect-ratio: 2 / 1;
+}
+.terminal .screen:hover img {
+  transform: none;
+}
+.shot-controls span {
+  text-align: center;
+}

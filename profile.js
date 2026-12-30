@@ -74,6 +74,49 @@ const profile = {
         },
       ],
     },
+    {
+      title: "ForenX",
+      terminal: true,
+      problem:
+        "When investigators track evidence by hand, it’s hard to tell who last handled a file or whether it changed after collection.",
+      solution:
+        "We built a Java console app that links each file to a case and records every custody transfer. ForenX saves a SHA-256 hash at registration and compares it with a fresh hash during verification. If the file has changed, the investigator sees a warning.",
+      note: "Academic prototype with role-based access, audit logs, and case reports. MySQL stores the records, and evidence files stay on the local filesystem.",
+      tech: ["Java", "JDBC", "MySQL", "SHA-256"],
+      github: "https://github.com/adhikshit23/ForenX",
+      screenshots: [
+        {
+          src: "forenx/1-dashboard.png",
+          label: "Main menu",
+          alt: "ForenX sign-in and menu for cases, evidence, users, audit logs, and investigation summaries",
+        },
+        {
+          src: "forenx/2-register.png",
+          label: "Evidence registration",
+          alt: "A server access log is registered as evidence 2 with its SHA-256 hash",
+        },
+        {
+          src: "forenx/3-custody.png",
+          label: "Chain of custody",
+          alt: "Custody history records the transfer from the administrator to the forensic lab for analysis",
+        },
+        {
+          src: "forenx/4-verified.png",
+          label: "Original file",
+          alt: "The integrity check passes for the original evidence file",
+        },
+        {
+          src: "forenx/5-tampered.png",
+          label: "Modified file",
+          alt: "ForenX warns that the integrity of the same evidence file is compromised after an edit",
+        },
+        {
+          src: "forenx/6-summary.png",
+          label: "Investigation summary",
+          alt: "Investigation summary showing three cases, two evidence records, and one flagged item",
+        },
+      ],
+    },
   ],
   certificates: [
     {

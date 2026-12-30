@@ -124,7 +124,7 @@ else
 
 // The inline gallery and enlarged view share the same screenshot list.
 function gallery(project, expanded = false) {
-  return `<div class="gallery" aria-label="${esc(project.title)} screenshots" role="group">
+  return `<div class="gallery${project.terminal ? " terminal" : ""}" aria-label="${esc(project.title)} screenshots" role="group">
     ${expanded ? '<a class="screen" target="_blank" rel="noopener" aria-label="Open original screenshot in a new tab"></a>' : '<button class="screen" aria-label="Enlarge screenshot" aria-haspopup="dialog"></button>'}
     <div class="shot-controls">
       <button class="circle" aria-label="Previous screenshot">${icon("left")}</button>
@@ -161,14 +161,14 @@ function bindGallery(container, project, index = 0, expanded = false) {
   update(0);
 }
 function showcase(project) {
-  return `<article class="showcase">
+  return `<article class="showcase" id="${esc(project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}">
     ${gallery(project)}
     <div><h3>${esc(project.title)}</h3>
     ${tags(project.tech)}
     ${field("The problem", project.problem)}
     ${field("Our solution", project.solution)}
     <small>${esc(project.note)}</small>
-    <div class="buttons">${link("Live demo", project.demo)}${link("GitHub", project.github)}</div>
+    <div class="buttons">${project.demo ? link("Live demo", project.demo) : ""}${link("GitHub", project.github)}</div>
     </div></article>`;
 }
 

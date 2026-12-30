@@ -12,7 +12,9 @@ I’m a Computer Science and Engineering undergraduate at Chitkara University. M
 - **Certificate gallery.** Open any of the five certificates to see the original image and verify it on Coursera. Use the left and right arrow keys to browse, then press Escape to close.
 - **Display preferences.** The site remembers the selected theme, respects reduced-motion preferences, and shows a static illustration when WebGL 2 is unavailable.
 
-## Featured project
+## Featured projects
+
+[ForenX](https://github.com/adhikshit23/ForenX) is a Java console application for managing digital evidence. Six screenshots in the [portfolio gallery](https://adhikshitsingh.vercel.app/#forenx) follow a file from registration through a custody transfer and show how the integrity check responds when the file changes.
 
 [ConsoleVault](https://adhikshitsingh.vercel.app/#projects) is a student marketplace for gaming gear and hourly console rentals. The portfolio includes four screenshots, the problem we set out to solve, and links to the [demo](https://consolevault.vercel.app/) and [source](https://github.com/adhikshit23/Console-Vault). Checkout and bookings are simulated.
 
