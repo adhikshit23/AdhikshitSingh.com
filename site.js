@@ -1,0 +1,287 @@
+const $ = (selector) => document.querySelector(selector);
+const icons = {
+  left: "M21 12H3m7-7-7 7 7 7",
+  right: "M3 12h18m-7-7 7 7-7 7",
+  code: "M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18",
+  stack: "M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
+  people:
+    "M15 21v-2a6 6 0 0 0-12 0v2M13 6a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 3q6 3 0 7M18 14q4 1 4 7",
+  award:
+    "M19 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0M8 15l-1 7 5-3 5 3-1-7M9 9l2 2 4-4",
+  arrow: "M5 19 19 5M6 5h13v13",
+  down: "M12 3v18m-7-7 7 7 7-7",
+  download: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
+  moon: "M20.5 14a9 9 0 0 1-11-11A9.3 9.3 0 1 0 20.5 14Z",
+  sun: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4",
+  menu: "M3 8h18M3 16h18",
+  close: "M5 5l14 14M19 5 5 19",
+  pause: "M8 5v14M16 5v14",
+  play: "M6 4v16l13-8Z",
+};
+function icon(key) {
+  return `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${key === "pause" ? 3.5 : 1.8}" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[key]}"/></svg>`;
+}
+document
+  .querySelectorAll("[data-icon]")
+  .forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
+const root = document.documentElement;
+function theme() {
+  const dark = root.dataset.theme === "dark";
+  $("#theme").innerHTML = icon(dark ? "sun" : "moon");
+  $("#theme").ariaLabel = "Switch to " + (dark ? "light" : "dark") + " mode";
+}
+theme();
+function changeTheme() {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  try {
+    localStorage.theme = root.dataset.theme;
+  } catch {}
+  theme();
+}
+const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+$("#theme").onclick = () => {
+  if (!document.startViewTransition || quiet.matches) return changeTheme();
+  const box = $("#theme").getBoundingClientRect();
+  root.style.setProperty(
+    "--origin",
+    box.x + box.width / 2 + "px " + (box.y + box.height / 2) + "px",
+  );
+  document.startViewTransition(changeTheme);
+};
+function menu(open) {
+  $("#nav").classList.toggle("open", open);
+  $("#menu").setAttribute("aria-expanded", open);
+  $("#menu").innerHTML = icon(open ? "close" : "menu");
+}
+$("#menu").onclick = (event) => {
+  event.stopPropagation();
+  const open = !$("#nav").classList.contains("open");
+  menu(open);
+  if (open) $("nav a").focus();
+};
+document.addEventListener("click", (e) => {
+  if ($("#nav").classList.contains("open")) menu(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && $("#nav").classList.contains("open")) {
+    menu(false);
+    $("#menu").focus();
+  }
+});
+// The profile is local, owner-edited content.
+const p = profile;
+const esc = (s) =>
+  String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll('"', "&quot;");
+const tags = (list) =>
+  '<span class="tags">' +
+  list.map((t) => "<span>" + esc(t) + "</span>").join("") +
+  "</span>";
+const link = (name, url) =>
+  url
+    ? `<a class="link" href="${esc(url)}">${esc(name)} ${icon("arrow")}</a>`
+    : `<small>[${esc(name)} link pending]</small> `;
+const image = (src, alt) =>
+  src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` : "";
+const row = (a, b) => `<div class="row"><h3>${a}</h3>${b}</div>`;
+const field = (name, text) => `<strong>${name}</strong><p>${esc(text)}</p>`;
+$("#name").textContent = p.name;
+// Keep words intact as each part of the name rises into view.
+$("#name").innerHTML = p.name
+  .split(" ")
+  .map((word, i) => `<span style="--order:${i}">${esc(word)}</span>`)
+  .join(" ");
+$("#role").textContent = p.role;
+$("#summary").textContent = p.summary;
+$("#credit").textContent = "© " + p.name;
+document.title = p.name + " — Portfolio";
+const modal = $("dialog");
+function show(title, html) {
+  $("#detail").innerHTML = `<h2 id="heading">${esc(title)}</h2>${html}`;
+  modal.showModal();
+  $("#detail").scrollTop = 0;
+}
+$("#close").onclick = () => modal.close();
+modal.onclick = (e) => {
+  if (e.target !== modal) return;
+  const r = modal.getBoundingClientRect();
+  if (
+    e.clientX < r.left ||
+    e.clientX > r.right ||
+    e.clientY < r.top ||
+    e.clientY > r.bottom
+  )
+    modal.close();
+};
+if (p.resume) $("#resume").href = p.resume;
+else
+  $("#resume").onclick = (e) => {
+    e.preventDefault();
+    show("Résumé", "<p>[Résumé PDF has not been added yet.]</p>");
+  };
+
+// Original wire drawings mark empty media slots without suggesting real work.
+function drawing(n) {
+  const lines = Array.from({ length: 44 }, (_, i) =>
+    n % 2
+      ? `<rect x="-93" y="-93" width="186" height="186" rx="32" transform="translate(${(i - 21) * 4} 0) rotate(${i * 2.6})"/>`
+      : `<ellipse rx="154" ry="65" transform="rotate(${i * 4.1})"/>`,
+  ).join("");
+  return `<span class="cover poster p${n % 2}"><svg viewBox="-250 -160 500 320" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><g>${lines}</g></svg><span class="mono">[Screenshot 0${n + 1}]</span></span>`;
+}
+function cards(type) {
+  const project = type === "projects";
+  return (
+    '<div class="cards">' +
+    p[type]
+      .map(
+        (c, n) => `
+    <button class="card" data-type="${type}" data-index="${n}" aria-haspopup="dialog">
+      ${c.image ? `<span class="cover">${image(c.image, c.title + " preview")}</span>` : project ? drawing(n) : `<span class="seal">${icon("award")}</span>`}
+      <span class="card-title">${esc(c.title)}<i>${icon("arrow")}</i></span>
+      ${project ? tags(c.tech) : `<small>${esc(c.issuer)} · ${esc(c.date)}</small>`}
+    </button>`,
+      )
+      .join("") +
+    "</div>"
+  );
+}
+$("#sections").onclick = (e) => {
+  const card = e.target.closest("button.card");
+  if (card) openDetail(card.dataset.type, Number(card.dataset.index));
+};
+function openDetail(type, index) {
+  const c = p[type][index],
+    count = p[type].length;
+  show(
+    c.title,
+    (image(c.image, c.title) || (type === "projects" ? drawing(index) : "")) +
+      (type === "projects"
+        ? `${tags(c.tech)}<p>${esc(c.description)}</p>${field("My role", c.role)}${field("Result", c.result)}${link("GitHub", c.github)}${link("Live demo", c.demo)}`
+        : field("Issued by", c.issuer) +
+          field("Date", c.date) +
+          link("Verification", c.url)) +
+      (count > 1
+        ? `<div class="pager"><button class="circle" aria-label="Previous item">${icon("left")}</button><span class="mono" aria-live="polite">${index + 1} / ${count}</span><button class="circle" aria-label="Next item">${icon("right")}</button></div>`
+        : ""),
+  );
+  if (count > 1) {
+    const move = (d) => {
+      openDetail(type, (index + d + count) % count);
+      document
+        .querySelectorAll(".pager button")
+        [d === 1 ? 1 : 0].focus({ preventScroll: true });
+      if (!quiet.matches)
+        $("#detail").animate(
+          [
+            { opacity: 0.35, translate: d * 24 + "px 0" },
+            { opacity: 1, translate: "0 0" },
+          ],
+          { duration: 350 },
+        );
+    };
+    document
+      .querySelectorAll(".pager button")
+      .forEach((b, i) => (b.onclick = () => move(i ? 1 : -1)));
+    modal.onkeydown = (e) => {
+      if (e.key === "ArrowRight") move(1);
+      if (e.key === "ArrowLeft") move(-1);
+    };
+  }
+}
+modal.onclose = () => (modal.onkeydown = null);
+const sections = [
+  [
+    "about",
+    "About me",
+    `<div class="bio">${[p.bio]
+      .flat()
+      .map((paragraph) => `<p>${esc(paragraph)}</p>`)
+      .join("")}</div>${field("Career goal", p.goal)}`,
+  ],
+  [
+    "education",
+    "Education",
+    p.education
+      .map(
+        (e) =>
+          `<article>${row(esc(e.degree), esc(e.years))}<p>${esc(e.college)} ${esc(e.grade || "")}</p>${e.coursework ? field("Coursework", e.coursework) : ""}</article>`,
+      )
+      .join(""),
+  ],
+  [
+    "skills",
+    "Skills",
+    Object.entries(p.skills)
+      .map(([name, list], i) =>
+        row(icon(["code", "stack", "people"][i % 3]) + esc(name), tags(list)),
+      )
+      .join(""),
+  ],
+  ["projects", "Projects", cards("projects")],
+  ["certificates", "Certificates", cards("certificates")],
+  [
+    "experience",
+    "Experience & achievements",
+    p.experience
+      .map(
+        (e) =>
+          `<article>${row(esc(e.role), esc(e.dates))}<p>${esc(e.company)}</p>${esc(e.description)}</article>`,
+      )
+      .join("") +
+      "<article><h3>Achievements</h3>" +
+      p.achievements.map((a) => "<p>" + esc(a) + "</p>").join("") +
+      "</article>",
+  ],
+  [
+    "contact",
+    "Let’s talk",
+    row(
+      "Email",
+      p.email ? link(p.email, "mailto:" + p.email) : "[Your email]",
+    ) +
+      Object.entries(p.links)
+        .map(([name, url]) => row(esc(name), link(name, url)))
+        .join(""),
+  ],
+];
+$("#sections").innerHTML = sections
+  .map(
+    ([id, title, content], i) => `
+  <section class="block pending" id="${id}"><div><span class="mono label">0${i + 1}</span><h2>${title}</h2></div><div class="content">${content}</div></section>`,
+  )
+  .join("");
+$("#about > div").insertAdjacentHTML(
+  "beforeend",
+  `<figure class="portrait"><div class="photo">${image(p.photo, p.name) || '<span class="mono">[Your photo]</span>'}</div><figcaption>${esc(p.location)}</figcaption></figure>`,
+);
+// Reveal once and mark the section nearest the reading position.
+const reveal = new IntersectionObserver((entries) =>
+  entries.forEach(({ target, isIntersecting }) => {
+    if (isIntersecting) {
+      target.classList.remove("pending");
+      reveal.unobserve(target);
+    }
+  }),
+);
+const blocks = [...document.querySelectorAll(".block")];
+blocks.forEach((b) => reveal.observe(b));
+let active;
+function track() {
+  const distance = root.scrollHeight - innerHeight;
+  $("#progress").style.transform =
+    "scaleX(" + Math.min(1, scrollY / distance) + ")";
+  const current = blocks
+    .filter((b) => b.getBoundingClientRect().top < innerHeight * 0.4)
+    .pop();
+  if (current === active) return;
+  active = current;
+  document.querySelectorAll("nav a").forEach((a) => {
+    if (a.hash === "#" + active?.id) a.setAttribute("aria-current", "location");
+    else a.removeAttribute("aria-current");
+  });
+}
+addEventListener("scroll", track, { passive: true });
+track();

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Personal Portfolio</title>
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.theme ||
+          (matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light");
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="profile.js"></script>
+    <script defer src="site.js"></script>
+    <script defer src="sculpture.min.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <span id="progress" aria-hidden="true"></span>
+      <div class="wrap bar">
+        <a class="brand" href="#home"
+          ><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M0 29 12 3h9L9 29zm14 0L26 3h9L23 29z"
+            />
+            <circle cx="31" cy="25" r="4" fill="var(--orange)" /></svg
+          >Portfolio</a
+        >
+        <nav id="nav" aria-label="Main">
+          <a href="#about">About</a><a href="#education">Education</a
+          ><a href="#skills">Skills</a><a href="#projects">Projects</a
+          ><a href="#certificates">Certificates</a
+          ><a href="#experience">Experience</a>
+        </nav>
+        <div class="actions">
+          <button class="circle" id="theme" aria-label="Change theme"></button>
+          <a class="pill dark" href="#contact"
+            >Let's talk <i data-icon="arrow"></i
+          ></a>
+          <button
+            class="circle"
+            aria-label="Menu"
+            aria-controls="nav"
+            aria-expanded="false"
+            id="menu"
+          >
+            <i data-icon="menu"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <section id="home">
+        <div class="intro">
+          <div class="mono label">Hello, I'm</div>
+          <h1><span id="name"></span><em>.</em></h1>
+          <p id="role"></p>
+          <p id="summary"></p>
+          <div class="buttons">
+            <a class="pill dark" href="#projects"
+              >View projects <i data-icon="down"></i
+            ></a>
+            <a class="pill outline" id="resume" href="#"
+              >Résumé <i data-icon="download"></i
+            ></a>
+          </div>
+        </div>
+        <div class="art">
+          <span class="marks" aria-hidden="true"></span>
+          <span class="drag mono" aria-hidden="true">↔ Drag</span>
+          <canvas
+            id="shape"
+            tabindex="0"
+            role="img"
+            aria-label="Orange ribbed trefoil sculpture. Drag or use arrow keys to rotate."
+          ></canvas>
+        </div>
+        <div class="base">
+          <a href="#about" class="mono scroll" aria-label="Scroll to explore"
+            ><i data-icon="down"></i> Scroll to explore</a
+          >
+          <div class="controls">
+            <span class="mono" id="figure" aria-live="polite"
+              >Fig. 01 &nbsp; / &nbsp; Trefoil</span
+            >
+            <button
+              class="circle"
+              hidden
+              id="prev"
+              aria-label="Previous sculpture"
+            >
+              <i data-icon="left"></i>
+            </button>
+            <button
+              class="circle"
+              id="play"
+              aria-label="Pause animation"
+            ></button>
+            <button class="circle" hidden id="next" aria-label="Next sculpture">
+              <i data-icon="right"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+      <div id="sections"></div>
+    </main>
+    <footer class="wrap">
+      <span id="credit"></span><a class="mono" href="#home">Back to top ↑</a>
+    </footer>
+    <dialog aria-labelledby="heading">
+      <button class="circle" id="close" aria-label="Close">
+        <i data-icon="close"></i>
+      </button>
+      <div id="detail"></div>
+    </dialog>
+  </body>
+</html>
