@@ -1,27 +1,53 @@
-# AdhikshitSingh.com
+# Adhikshit Singh · Personal portfolio
 
-Open index.html in a recent browser. All runtime files are included. To preview on a local server instead, run the following in this folder and visit http://localhost:8000/.
+[**Visit the live site ↗**](https://adhikshitsingh.vercel.app/) · [Certificates](https://adhikshitsingh.vercel.app/#certificates) · [LinkedIn](https://www.linkedin.com/in/adhikshit-singh-22871237b/)
 
-    python -m http.server 8000 --bind 127.0.0.1
+I’m a Computer Science and Engineering undergraduate at Chitkara University. Most of my ideas start with a problem I run into or a tool I wish I had. This site brings together my background, technical skills, and what I’m learning as I explore full-stack development.
 
-## Make it yours
+[![Adhikshit Singh’s portfolio homepage with an orange 3D trefoil beside the introduction](docs/portfolio.jpg)](https://adhikshitsingh.vercel.app/)
 
-1. Edit profile.js in a text editor. Update the profile fields and fill in the remaining prompts in brackets. Save and refresh the browser.
-2. Put your PDF and images alongside index.html. Enter their exact file names in the resume, photo and image fields, including extensions. File names are case sensitive on GitHub Pages. Use full HTTPS URLs for external pages and a plain email address for email.
-3. To add a project or certificate, duplicate one complete object from its opening brace through its closing comma inside projects or certificates. Edit the copy. The card and detail dialog appear automatically. Add school or internship entries in the same way under education or experience.
-4. Check every link and image before publishing. Empty contact and verification links show prompts. Empty resume opens a message. Remove unused entries and only publish information intended for public access.
+## Explore the site
 
-## Publish free with GitHub Pages
+- **Interactive 3D artwork.** Drag the sculpture or focus it and use the arrow keys to rotate it. The controls below switch between Trefoil, Ripple, and Orbit.
+- **Certificate gallery.** Open any of the five certificates to see the original image and verify it on Coursera. Use the left and right arrow keys to browse, then press Escape to close.
+- **Display preferences.** The site remembers the selected theme, respects reduced-motion preferences, and shows a static illustration when WebGL 2 is unavailable.
 
-Create a public repository on GitHub. Upload the extracted site files and fonts folder directly to the repository root, including your own images and PDF. Commit to main. Open Settings → Pages. Select Deploy from a branch, then main and / (root). Save. When deployment finishes, use Visit site on that settings page. Commit changes to main for future updates.
+The project cards and résumé are still placeholders.
 
-[GitHub Pages publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+## Run locally
 
-## Animation development
+The site uses HTML, CSS, and vanilla JavaScript. The Three.js bundle and fonts are included, so you can open [index.html](index.html) directly after cloning the repository.
 
-The browser uses sculpture.min.js. Only rebuild if you change sculpture.js. Run these commands with Node.js installed in a development copy of this folder.
+```sh
+git clone https://github.com/adhikshit23/AdhikshitSingh.com.git
+cd AdhikshitSingh.com
+```
 
-    npm install --no-save three@0.188.0 esbuild@0.28.2
-    npx esbuild sculpture.js --bundle --minify --outfile=sculpture.min.js
+For a local server, run `python -m http.server 8000 --bind 127.0.0.1` and open [localhost:8000](http://localhost:8000/).
 
-Keep node_modules out of the published repository. The static trefoil.png is the fallback for browsers without WebGL 2. Keep the accompanying Three.js, Manrope and IBM Plex Mono licenses.
+## Update the portfolio
+
+| File | What to edit |
+| --- | --- |
+| [profile.js](profile.js) | Bio, education, skills, experience, contact links, and gallery entries |
+| [index.html](index.html) | Navigation, homepage structure, and artwork controls |
+| [site.js](site.js) | Section rendering, dialogs, keyboard controls, and theme switching |
+| [style.css](style.css) | Typography, responsive layouts, colors, and motion |
+| [sculpture.js](sculpture.js) | Three.js geometry, shaders, and animation |
+
+To add a certificate, place its image in [certificates/](certificates/) and copy an entry in the `certificates` array in `profile.js`. Update the title, issuer, date, verification URL, and image path. Project cards follow the same pattern in `projects`. To enable the résumé button, set `resume` to the PDF path or its public URL.
+
+### Rebuild the artwork
+
+Only changes to `sculpture.js` require a build. With Node.js installed, run the following from the repository root.
+
+```sh
+npm install --no-save three@0.188.0 esbuild@0.28.2
+npx esbuild sculpture.js --bundle --minify --outfile=sculpture.min.js
+```
+
+Commit both the source and the generated `sculpture.min.js`. Vercel deploys the site automatically when changes reach `main`.
+
+## Credits
+
+[Three.js](three-LICENSE.txt) powers the artwork. [Manrope](fonts/Manrope-LICENSE.txt) and [IBM Plex Mono](fonts/Plex-LICENSE.txt) are served locally.
