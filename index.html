@@ -3,7 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Personal Portfolio</title>
+    <title>Adhikshit Singh — Portfolio</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle fill='%23ff571d' cx='32' cy='32' r='30'/%3E%3C/svg%3E"
+    />
     <script>
       try {
         document.documentElement.dataset.theme =
@@ -14,31 +18,37 @@
       } catch {}
     </script>
     <link rel="stylesheet" href="style.css" />
-    <script defer src="profile.js"></script>
-    <script defer src="site.js"></script>
-    <script defer src="sculpture.min.js"></script>
+    <link rel="stylesheet" href="studio.css" />
+    <script defer fetchpriority="high" src="profile.js"></script>
+    <script defer fetchpriority="high" src="forenx-demo.js"></script>
+    <script defer fetchpriority="high" src="site.js"></script>
+    <script defer src="vendor/gsap.min.js"></script>
+    <script defer src="vendor/ScrollTrigger.min.js"></script>
+    <script defer src="motion.js"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <canvas id="environment" aria-hidden="true"></canvas>
     <header>
-      <span id="progress" aria-hidden="true"></span>
-      <div class="wrap bar">
-        <a class="brand" href="#home"
-          ><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d="M0 29 12 3h9L9 29zm14 0L26 3h9L23 29z"
-            />
-            <circle cx="31" cy="25" r="4" fill="var(--orange)" /></svg
-          >Portfolio</a
-        >
+      <div class="bar glass">
+        <a class="brand" href="#home" aria-label="AS — Adhikshit Singh, home"
+          >AS<span></span
+        ></a>
         <nav id="nav" aria-label="Main">
-          <a href="#about">About</a><a href="#education">Education</a
-          ><a href="#skills">Skills</a><a href="#projects">Projects</a
-          ><a href="#certificates">Certificates</a
-          ><a href="#experience">Experience</a>
+          <a href="#about">About</a>
+          <a href="#education">Education</a>
+          <a href="#skills">Skills</a>
+          <a href="#projects">Projects</a>
+          <a href="#certificates">Certificates</a>
+          <a href="#experience">Experience</a>
         </nav>
         <div class="actions">
+          <button
+            class="circle"
+            hidden
+            id="play"
+            aria-label="Pause animation"
+          ></button>
           <button class="circle" id="theme" aria-label="Change theme"></button>
           <a class="pill dark" href="#contact"
             >Let's talk <i data-icon="arrow"></i
@@ -53,33 +63,46 @@
             <i data-icon="menu"></i>
           </button>
         </div>
+        <span id="progress" aria-hidden="true"></span>
       </div>
     </header>
     <main id="main" class="wrap">
       <section id="home">
         <div class="intro">
-          <div class="mono label">Hello, I'm</div>
-          <h1><span id="name"></span><em>.</em></h1>
+          <div class="availability mono">
+            <span aria-hidden="true"></span><span id="availability"></span>
+          </div>
+          <h1><span id="name" aria-hidden="true"></span></h1>
           <p id="role"></p>
-          <p id="summary"></p>
+          <p id="degree"></p>
           <div class="buttons">
             <a class="pill dark" href="#projects"
               >View projects <i data-icon="down"></i
             ></a>
-            <a class="pill outline" id="resume" href="#"
+            <a class="pill glass" id="resume" href="#"
               >Résumé <i data-icon="download"></i
             ></a>
           </div>
         </div>
-        <div class="art">
-          <span class="marks" aria-hidden="true"></span>
-          <span class="drag mono" aria-hidden="true">↔ Drag</span>
-          <canvas
-            id="shape"
-            tabindex="0"
-            role="img"
-            aria-label="Orange ribbed trefoil sculpture. Drag or use arrow keys to rotate."
-          ></canvas>
+        <div class="art" aria-hidden="true"></div>
+        <div
+          id="shape"
+          tabindex="0"
+          role="img"
+          aria-label="Orange ribbed trefoil sculpture. Drag or use arrow keys to rotate."
+        >
+          <span class="drag glass mono" aria-hidden="true"
+            ><svg
+              width="27"
+              height="14"
+              viewBox="0 0 27 14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+            >
+              <path d="M1 7h25M7 1L1 7l6 6m13-12 6 6-6 6" /></svg
+            >Drag</span
+          >
         </div>
         <div class="base">
           <a href="#about" class="mono scroll" aria-label="Scroll to explore"
@@ -87,10 +110,10 @@
           >
           <div class="controls">
             <span class="mono" id="figure" aria-live="polite"
-              >Fig. 01 &nbsp; / &nbsp; Trefoil</span
+              >Fig. 01 / Trefoil</span
             >
             <button
-              class="circle"
+              class="circle glass"
               hidden
               id="prev"
               aria-label="Previous sculpture"
@@ -98,11 +121,11 @@
               <i data-icon="left"></i>
             </button>
             <button
-              class="circle"
-              id="play"
-              aria-label="Pause animation"
-            ></button>
-            <button class="circle" hidden id="next" aria-label="Next sculpture">
+              class="circle glass"
+              hidden
+              id="next"
+              aria-label="Next sculpture"
+            >
               <i data-icon="right"></i>
             </button>
           </div>

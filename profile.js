@@ -3,6 +3,7 @@
 const profile = {
   name: "Adhikshit Singh",
   role: "Software Developer & CSE Undergraduate",
+  availability: "Open to software development internships",
   summary:
     "I'm a Computer Science student at Chitkara University who enjoys turning everyday problems into practical software solutions. I build what I need, explore what interests me, and constantly challenge myself to become a better developer.",
   resume: "",
@@ -76,6 +77,8 @@ const profile = {
     },
     {
       title: "ForenX",
+      sample:
+        "Case 501 · Evidence 2\nServer access log\nSent to the forensic lab for analysis.",
       terminal: true,
       problem:
         "When investigators track evidence by hand, it’s hard to tell who last handled a file or whether it changed after collection.",

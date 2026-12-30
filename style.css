@@ -79,14 +79,6 @@ button {
   width: min(86%, 1320px);
   margin: auto;
 }
-header {
-  position: sticky;
-  top: 0;
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(16px);
-  z-index: 5;
-  border-bottom: 1px solid var(--line);
-}
 .bar,
 nav,
 .brand,
@@ -210,16 +202,6 @@ i {
 .buttons .pill:hover i {
   transform: translateY(3px);
 }
-/* Hero and artwork registration marks */
-#home {
-  display: grid;
-  grid-template-columns: 51% 49%;
-  grid-template-rows: 1fr auto;
-  align-items: center;
-  min-height: calc(100svh - var(--bar) - 1px);
-  padding: clamp(44px, 7vh, 98px) 0 32px;
-  gap: 32px 0;
-}
 .mono {
   font:
     400 12px/1.5 Plex,
@@ -244,119 +226,16 @@ h3,
 p {
   margin: 0;
 }
-h1 {
-  font-size: clamp(64px, 8.05vw, 123px);
-  line-height: 1.1;
-  font-weight: 750;
-  letter-spacing: -0.069em;
-  word-spacing: 0.065em;
-  margin: 19px 0 20px -0.055em;
-}
-em {
-  font-style: normal;
-  color: var(--orange);
-}
-#role {
-  font-size: clamp(25px, 2.35vw, 36px);
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.045em;
-}
-#summary {
-  color: var(--sub);
-  max-width: 445px;
-  font-size: 18px;
-  margin: 20px 6% 36px 0;
-}
-.art {
-  position: relative;
-  aspect-ratio: 1.1;
-  width: min(100%, max(67vh, 410px));
-  justify-self: center;
-}
-canvas {
-  width: 110%;
-  height: 120%;
-  position: absolute;
-  left: -5%;
-  top: -10%;
-  cursor: grab;
-  touch-action: pan-y;
-}
-canvas:active {
-  cursor: grabbing;
-}
-.marks,
-.marks:after {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.marks:after {
-  content: "";
-  top: auto;
-  bottom: 0;
-  height: 15px;
-}
-.marks,
-.marks:after {
-  --cross: linear-gradient(var(--sub), var(--sub));
-  background:
-    var(--cross) left 7px top/1px 15px,
-    var(--cross) left top 7px/15px 1px,
-    var(--cross) right 7px top/1px 15px,
-    var(--cross) right top 7px/15px 1px;
-  background-repeat: no-repeat;
-}
-.marks {
-  opacity: 0.65;
-}
 .base {
   grid-column: 1/-1;
   color: var(--sub);
   position: relative;
-}
-.scroll i {
-  animation: float 2.5s ease-in-out infinite;
-}
-.controls .circle {
-  width: 38px;
-  height: 38px;
-  color: var(--ink);
-}
-.controls svg {
-  width: 16px;
-}
-@keyframes float {
-  50% {
-    transform: translateY(5px);
-  }
 }
 @keyframes rise {
   from {
     opacity: 0;
     transform: translateY(25px);
   }
-}
-.intro > *,
-.art,
-.base,
-dialog[open] {
-  animation: rise 0.9s var(--ease) backwards;
-}
-.intro > :nth-child(2) {
-  animation-delay: 0.08s;
-}
-.intro > :nth-child(3),
-.art {
-  animation-delay: 0.16s;
-}
-.intro > :nth-child(4) {
-  animation-delay: 0.24s;
-}
-.intro > :nth-child(5),
-.base {
-  animation-delay: 0.32s;
 }
 /* Content sections */
 .block {
@@ -372,6 +251,9 @@ dialog[open] {
 .pending > * {
   opacity: 0;
   transform: translateY(24px);
+}
+#projects > .content {
+  transform: none;
 }
 .block > * {
   transition:
@@ -580,19 +462,6 @@ dialog img {
     width: 39px;
     height: 39px;
   }
-  #home {
-    grid-template-columns: 100%;
-    grid-template-rows: auto 1fr auto;
-    padding: 54px 0 24px;
-    gap: 38px;
-  }
-  h1 {
-    font-size: min(16vw, 92px);
-    margin: 14px 0;
-  }
-  #summary {
-    margin: 16px 0 25px;
-  }
   .buttons {
     gap: 10px;
     flex-wrap: wrap;
@@ -602,23 +471,11 @@ dialog img {
     font-size: 14px;
     padding: 0 17px;
   }
-  .art {
-    width: min(96%, 430px);
-    justify-self: center;
-  }
-  canvas {
-    width: 110%;
-    left: -5%;
-  }
   .mono {
     font-size: 10px;
   }
   .label {
     font-size: 12px;
-  }
-  .scroll,
-  .controls {
-    gap: 7px;
   }
   .block {
     padding: 55px 0;
@@ -658,12 +515,6 @@ dialog img {
   }
 }
 
-@media (max-width: 360px) {
-  .brand {
-    font-size: 0;
-  }
-}
-
 /* Motion and interaction */
 [hidden] {
   display: none !important;
@@ -675,84 +526,6 @@ dialog img {
   background: var(--orange);
   transform-origin: left;
   pointer-events: none;
-}
-.controls {
-  gap: 8px;
-}
-.controls .circle {
-  width: 42px;
-  height: 42px;
-}
-#figure {
-  margin-right: 14px;
-  white-space: pre;
-}
-.art:before,
-.art:after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-}
-.art:before {
-  inset: -6%;
-  background: radial-gradient(
-      circle,
-      color-mix(in srgb, var(--sub) 24%, transparent) 0.9px,
-      transparent 1px
-    )
-    center/18px 18px;
-  mask-image: radial-gradient(ellipse, #000 42%, transparent 72%);
-}
-.art:after {
-  bottom: -3%;
-  width: 68%;
-  height: 7%;
-  left: 16%;
-  background: radial-gradient(ellipse, #76250035, transparent 68%);
-  filter: blur(8px);
-  z-index: -1;
-}
-[data-theme="dark"] .art:after {
-  background: radial-gradient(ellipse, #ff641746, transparent 68%);
-}
-.art {
-  isolation: isolate;
-}
-.drag {
-  position: absolute;
-  top: 0;
-  left: 30px;
-  color: var(--sub);
-  font-size: 11px;
-}
-#shape {
-  transition: scale 0.65s var(--ease);
-}
-#shape:active {
-  scale: 0.95;
-}
-.paused .scroll i {
-  animation: none;
-}
-#name span,
-h1 em {
-  display: inline-block;
-}
-h1 em {
-  border-radius: 100%;
-  width: 0.136em;
-  height: 0.136em;
-  background: var(--orange);
-  overflow: hidden;
-  vertical-align: baseline;
-  margin-left: 0.055em;
-}
-#name span {
-  max-width: 100%;
-}
-#home .label:before,
-.block .label:before {
-  transform-origin: left;
 }
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root),
@@ -774,9 +547,6 @@ h1 em {
   html:active-view-transition body {
     transition: none;
   }
-  #name span {
-    animation: lift 1s var(--ease) calc(0.09s + 0.11s * var(--order)) backwards;
-  }
   @keyframes lift {
     from {
       transform: translateY(0.6em) rotate(4deg);
@@ -787,36 +557,6 @@ h1 em {
       clip-path: inset(-20%);
     }
   }
-  h1 em {
-    animation: land 1.05s 0.38s backwards;
-  }
-  @keyframes land {
-    0% {
-      opacity: 0;
-      transform: translateY(-0.85em);
-    }
-    45%,
-    78%,
-    100% {
-      transform: none;
-    }
-    60% {
-      transform: translateY(-0.21em);
-    }
-    88% {
-      transform: translateY(-0.06em);
-    }
-  }
-  #shape {
-    animation: arrive 1.45s var(--ease) backwards;
-  }
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: scale(0.68) rotate(-32deg);
-    }
-  }
-  #home .label:before,
   .block:not(.pending) .label:before {
     animation: extend 0.95s var(--ease) backwards;
   }
@@ -825,7 +565,7 @@ h1 em {
       transform: scaleX(0);
     }
   }
-  .block:not(.pending) .content > :nth-child(n + 2),
+  .block:not(.pending) .content > :nth-child(n + 2):not(.lab),
   nav.open a {
     animation: rise 0.65s var(--ease) 0.12s backwards;
   }
@@ -975,54 +715,8 @@ h1 em {
   transform: translate(3px, -3px);
 }
 @media (max-width: 760px) {
-  .scroll {
-    font-size: 0;
-  }
-  .controls {
-    gap: 6px;
-  }
-  #figure {
-    margin-right: 5px;
-    font-size: 10px;
-  }
-  .controls .circle {
-    width: 39px;
-    height: 39px;
-  }
-  .drag {
-    font-size: 9px;
-  }
   #skills h3 {
     font-size: 20px;
-  }
-}
-@media (max-width: 360px) {
-  #figure {
-    letter-spacing: 0;
-  }
-  .controls {
-    gap: 3px;
-  }
-}
-
-/* Animate artwork with scroll progress, leaving text and links stationary. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    #home:not(.paused) canvas {
-      animation:
-        arrive 1.45s var(--ease) backwards,
-        drift linear both;
-      animation-timeline: auto, view();
-      animation-range:
-        normal,
-        exit 0% exit 100%;
-    }
-    @keyframes drift {
-      to {
-        translate: 0 8%;
-        rotate: 15deg;
-      }
-    }
   }
 }
 dialog {
@@ -1052,17 +746,6 @@ dialog {
 }
 
 /* Profile layout */
-h1 {
-  font-size: clamp(62px, 7.1vw, 110px);
-  line-height: 0.99;
-}
-#role {
-  font-size: clamp(20px, 1.95vw, 30px);
-  text-wrap: balance;
-}
-#summary {
-  max-width: 550px;
-}
 .portrait {
   margin: 30px 0 0;
   width: min(88%, 345px);
@@ -1110,14 +793,8 @@ h1 {
   }
 }
 @media (max-width: 760px) {
-  h1 {
-    font-size: min(16vw, 86px);
-  }
   .portrait {
     width: min(100%, 310px);
-  }
-  #role {
-    max-width: 22ch;
   }
 }
 .portrait .photo {

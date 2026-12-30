@@ -87,14 +87,18 @@ const image = (src, alt) =>
   src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` : "";
 const row = (a, b) => `<div class="row"><h3>${a}</h3>${b}</div>`;
 const field = (name, text) => `<strong>${name}</strong><p>${esc(text)}</p>`;
-$("#name").textContent = p.name;
-// Keep words intact as each part of the name rises into view.
+// The heading is read as a single name. Each glyph keeps its original advance.
+$("h1").setAttribute("aria-label", p.name);
 $("#name").innerHTML = p.name
   .split(" ")
-  .map((word, i) => `<span style="--order:${i}">${esc(word)}</span>`)
-  .join(" ");
-$("#role").textContent = p.role;
-$("#summary").textContent = p.summary;
+  .map(
+    (word) =>
+      `<span class="word">${Array.from(word, (letter) => `<span class="glyph" data-letter="${esc(letter)}"><b>${esc(letter)}</b></span>`).join("")}</span>`,
+  )
+  .join("");
+$("#availability").textContent = p.availability;
+$("#role").textContent = p.role.split(" & ")[0];
+$("#degree").textContent = p.education[0].degree + " Undergraduate";
 $("#credit").textContent = "© " + p.name;
 document.title = p.name + " — Portfolio";
 const modal = $("dialog");
@@ -161,6 +165,7 @@ function bindGallery(container, project, index = 0, expanded = false) {
   update(0);
 }
 function showcase(project) {
+  if (project.sample) return labSection(project);
   return `<article class="showcase" id="${esc(project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}">
     ${gallery(project)}
     <div><h3>${esc(project.title)}</h3>
@@ -244,7 +249,7 @@ const sections = [
   [
     "about",
     "About me",
-    `<div class="bio">${[p.bio]
+    `<div class="bio"><p id="summary">${esc(p.summary)}</p>${[p.bio]
       .flat()
       .map((paragraph) => `<p>${esc(paragraph)}</p>`)
       .join("")}</div>${field("Career goal", p.goal)}`,
@@ -317,11 +322,27 @@ $("#sections").innerHTML = sections
   .join("");
 $("#about > div").insertAdjacentHTML(
   "beforeend",
-  `<figure class="portrait"><div class="photo">${image(p.photo, p.name) || '<span class="mono">[Your photo]</span>'}</div><figcaption>${esc(p.location)}</figcaption></figure>`,
+  `<figure class="portrait"><div class="photo">${p.photo ? "" : '<span class="mono">[Your photo]</span>'}</div><figcaption>${esc(p.location)}</figcaption></figure>`,
 );
-document
-  .querySelectorAll("#projects .gallery")
-  .forEach((el, i) => bindGallery(el, p.projects[i]));
+// Keep the full-resolution portrait out of the hero's initial download.
+if (p.photo) {
+  const portrait = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      entry.target.innerHTML = image(p.photo, p.name);
+      portrait.disconnect();
+    },
+    { rootMargin: "100px" },
+  );
+  portrait.observe($(".photo"));
+}
+p.projects.forEach((project) => {
+  const el = document.getElementById(
+    project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+  );
+  bindGallery(el.querySelector(".gallery"), project);
+  if (project.sample) bindLab(el, project.sample);
+});
 // Reveal once and mark the section nearest the reading position.
 const reveal = new IntersectionObserver((entries) =>
   entries.forEach(({ target, isIntersecting }) => {
