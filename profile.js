@@ -8,13 +8,19 @@ const profile = {
     "I'm a Computer Science student at Chitkara University who enjoys turning everyday problems into practical software solutions. I build what I need, explore what interests me, and constantly challenge myself to become a better developer.",
   resume: "",
   photo: "adhikshit.png",
+  photoPreview: "previews/adhikshit.webp",
   bio: [
     "Most of my ideas start with a problem I run into or a tool I wish I had.",
     "I’m Adhikshit, a Computer Science and Engineering undergraduate at Chitkara University. I learn by building things I can use. I like taking an idea from a rough concept to a working application, then refining how it looks, how fast it runs, and how easy it is to use.",
     "I’m currently learning full-stack development and strengthening my problem-solving skills. I’m also curious about computer hardware, system optimization, and artificial intelligence.",
     "Away from the keyboard, I enjoy chess and strength training. I’m also into gaming.",
-    "My philosophy is simple — if I need something and it doesn't exist the way I want it to, I build it.",
   ],
+  philosophy: {
+    label: "My philosophy is simple",
+    thought: "If I need something and it doesn't exist the way I want it to,",
+    conclusion: "I build it.",
+  },
+  interlude: ["Learning by building", "Software developer"],
   goal: "To become a skilled software engineer who builds innovative, scalable solutions to real-world problems while continuously learning and exploring emerging technologies.",
   location: "Rajpura, Patiala",
   education: [
@@ -128,6 +134,7 @@ const profile = {
       date: "July 22, 2026",
       url: "https://www.coursera.org/account/accomplishments/verify/F042Y3O3RCG9",
       image: "certificates/cybersecurity.png",
+      thumbnail: "previews/cybersecurity.webp",
     },
     {
       title: "AI and Disaster Management",
@@ -135,6 +142,7 @@ const profile = {
       date: "November 21, 2025",
       url: "https://www.coursera.org/account/accomplishments/verify/YF24O09NCWPE",
       image: "certificates/ai-disaster-management.png",
+      thumbnail: "previews/ai-disaster-management.webp",
     },
     {
       title: "Natural Disaster Risk in Infrastructure Projects",
@@ -142,6 +150,7 @@ const profile = {
       date: "November 18, 2025",
       url: "https://www.coursera.org/account/accomplishments/verify/OZ6Y25VV2GYI",
       image: "certificates/infrastructure.png",
+      thumbnail: "previews/infrastructure.webp",
     },
     {
       title: "Qualitative and Quantitative Analysis of Disaster Risk",
@@ -149,6 +158,7 @@ const profile = {
       date: "November 18, 2025",
       url: "https://www.coursera.org/account/accomplishments/verify/4C4CTW4UQVYL",
       image: "certificates/risk-analysis.png",
+      thumbnail: "previews/risk-analysis.webp",
     },
     {
       title: "Decision Making and Governance of Natural Disaster Risk",
@@ -156,6 +166,7 @@ const profile = {
       date: "November 18, 2025",
       url: "https://www.coursera.org/account/accomplishments/verify/1JUNFEBNT1HN",
       image: "certificates/governance.png",
+      thumbnail: "previews/governance.webp",
     },
   ],
   experience: [

@@ -40,7 +40,12 @@ function changeTheme() {
 }
 const quiet = matchMedia("(prefers-reduced-motion: reduce)");
 $("#theme").onclick = () => {
-  if (!document.startViewTransition || quiet.matches) return changeTheme();
+  if (
+    !document.startViewTransition ||
+    quiet.matches ||
+    document.body.classList.contains("paused")
+  )
+    return changeTheme();
   const box = $("#theme").getBoundingClientRect();
   root.style.setProperty(
     "--origin",
@@ -84,7 +89,9 @@ const link = (name, url) =>
     ? `<a class="link" href="${esc(url)}">${esc(name)} ${icon("arrow")}</a>`
     : `<small>[${esc(name)} link pending]</small> `;
 const image = (src, alt) =>
-  src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` : "";
+  src
+    ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">`
+    : "";
 const row = (a, b) => `<div class="row"><h3>${a}</h3>${b}</div>`;
 const field = (name, text) => `<strong>${name}</strong><p>${esc(text)}</p>`;
 // The heading is read as a single name. Each glyph keeps its original advance.
@@ -102,10 +109,27 @@ $("#degree").textContent = p.education[0].degree + " Undergraduate";
 $("#credit").textContent = "© " + p.name;
 document.title = p.name + " — Portfolio";
 const modal = $("dialog");
-function show(title, html) {
+function show(title, html, source = document.activeElement) {
+  const opening = !modal.open;
+  const from = opening && source?.getBoundingClientRect();
   $("#detail").innerHTML = `<h2 id="heading">${esc(title)}</h2>${html}`;
   modal.showModal();
   $("#detail").scrollTop = 0;
+  if (from && !quiet.matches && !document.body.classList.contains("paused")) {
+    const to = modal.getBoundingClientRect();
+    const dx = from.left + from.width / 2 - to.left - to.width / 2;
+    const dy = from.top + from.height / 2 - to.top - to.height / 2;
+    modal.animate(
+      [
+        {
+          opacity: 0,
+          transform: `translate(${dx * 0.55}px,${dy * 0.55}px) scale(${Math.min(0.86, Math.max(0.36, from.width / to.width))})`,
+        },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 420, easing: "cubic-bezier(.19,.82,.22,1)" },
+    );
+  }
 }
 $("#close").onclick = () => modal.close();
 modal.onclick = (e) => {
@@ -123,7 +147,11 @@ if (p.resume) $("#resume").href = p.resume;
 else
   $("#resume").onclick = (e) => {
     e.preventDefault();
-    show("Résumé", "<p>[Résumé PDF has not been added yet.]</p>");
+    show(
+      "Résumé",
+      "<p>[Résumé PDF has not been added yet.]</p>",
+      e.currentTarget,
+    );
   };
 
 // The inline gallery and enlarged view share the same screenshot list.
@@ -159,7 +187,7 @@ function bindGallery(container, project, index = 0, expanded = false) {
   };
   if (!expanded)
     screen.onclick = () => {
-      show(project.title, gallery(project, true));
+      show(project.title, gallery(project, true), screen);
       bindGallery($("#detail .gallery"), project, index, true);
     };
   update(0);
@@ -183,8 +211,8 @@ function cards(type) {
     p[type]
       .map(
         (c, n) => `
-    <button class="card" data-type="${type}" data-index="${n}" aria-haspopup="dialog">
-      ${c.image ? `<span class="cover">${image(c.image, c.title + " preview")}</span>` : `<span class="seal">${icon("award")}</span>`}
+    <button class="card glass" data-type="${type}" data-index="${n}" aria-haspopup="dialog">
+      ${c.image ? `<span class="cover">${image(c.thumbnail || c.image, c.title + " preview")}</span>` : `<span class="seal">${icon("award")}</span>`}
       <span class="card-title">${esc(c.title)}<i>${icon("arrow")}</i></span>
       <small>${esc(c.issuer)} · ${esc(c.date)}</small>
     </button>`,
@@ -195,9 +223,9 @@ function cards(type) {
 }
 $("#sections").onclick = (e) => {
   const card = e.target.closest("button.card");
-  if (card) openDetail(card.dataset.type, Number(card.dataset.index));
+  if (card) openDetail(card.dataset.type, Number(card.dataset.index), card);
 };
-function openDetail(type, index) {
+function openDetail(type, index, source) {
   const c = p[type][index],
     count = p[type].length;
   show(
@@ -219,6 +247,7 @@ function openDetail(type, index) {
       (count > 1
         ? `<div class="pager"><button class="circle" aria-label="Previous item">${icon("left")}</button><span class="mono" aria-live="polite">${index + 1} / ${count}</span><button class="circle" aria-label="Next item">${icon("right")}</button></div>`
         : ""),
+    source,
   );
   if (count > 1) {
     const move = (d) => {
@@ -226,7 +255,7 @@ function openDetail(type, index) {
       document
         .querySelectorAll(".pager button")
         [d === 1 ? 1 : 0].focus({ preventScroll: true });
-      if (!quiet.matches)
+      if (!quiet.matches && !document.body.classList.contains("paused"))
         $("#detail").animate(
           [
             { opacity: 0.35, translate: d * 24 + "px 0" },
@@ -245,6 +274,18 @@ function openDetail(type, index) {
   }
 }
 modal.onclose = () => (modal.onkeydown = null);
+// Keep the quote in reading order. Its text remains selectable without motion.
+const words = (line) =>
+  line
+    .split(" ")
+    .map((word) => `<span>${esc(word)}</span>`)
+    .join(" ");
+const philosophy = `<figure class="philosophy">
+  <figcaption class="mono">${esc(p.philosophy.label)}</figcaption>
+  <blockquote>${words(p.philosophy.thought)} <strong>${words(p.philosophy.conclusion)}</strong></blockquote>
+</figure>`;
+const chipList = (list) =>
+  `<div class="tags">${list.map((skill) => `<button class="chip glass" aria-pressed="false">${esc(skill)}</button>`).join("")}</div>`;
 const sections = [
   [
     "about",
@@ -252,8 +293,22 @@ const sections = [
     `<div class="bio"><p id="summary">${esc(p.summary)}</p>${[p.bio]
       .flat()
       .map((paragraph) => `<p>${esc(paragraph)}</p>`)
-      .join("")}</div>${field("Career goal", p.goal)}`,
+      .join("")}</div>${field("Career goal", p.goal)}${philosophy}`,
   ],
+  [
+    "skills",
+    "Skills",
+    Object.entries(p.skills)
+      .map(([name, list], i) =>
+        row(
+          icon(["code", "stack", "stack", "code", "people"][i] || "code") +
+            esc(name),
+          chipList(list),
+        ),
+      )
+      .join(""),
+  ],
+  ["projects", "Projects", p.projects.map(showcase).join("")],
   [
     "education",
     "Education",
@@ -264,20 +319,6 @@ const sections = [
       )
       .join(""),
   ],
-  [
-    "skills",
-    "Skills",
-    Object.entries(p.skills)
-      .map(([name, list], i) =>
-        row(
-          icon(["code", "stack", "stack", "code", "people"][i] || "code") +
-            esc(name),
-          tags(list),
-        ),
-      )
-      .join(""),
-  ],
-  ["projects", "Projects", p.projects.map(showcase).join("")],
   ["certificates", "Certificates", cards("certificates")],
   [
     "experience",
@@ -317,22 +358,27 @@ const sections = [
 $("#sections").innerHTML = sections
   .map(
     ([id, title, content], i) => `
-  <section class="block pending" id="${id}"><div><span class="mono label">0${i + 1}</span><h2>${title}</h2></div><div class="content">${content}</div></section>`,
+  <section class="block" id="${id}"><div class="section-head"><span class="mono label">0${i + 1}</span><h2>${title}</h2></div><div class="content">${content}</div></section>`,
   )
   .join("");
+$("#projects").insertAdjacentHTML(
+  "beforebegin",
+  `<div class="interlude" aria-hidden="true">${p.interlude.map((line) => `<span>${esc(line)}<i>.</i></span>`).join("")}</div>`,
+);
+$("#contact a[href*='linkedin.com/']")?.classList.add("glass", "pill");
 $("#about > div").insertAdjacentHTML(
   "beforeend",
   `<figure class="portrait"><div class="photo">${p.photo ? "" : '<span class="mono">[Your photo]</span>'}</div><figcaption>${esc(p.location)}</figcaption></figure>`,
 );
-// Keep the full-resolution portrait out of the hero's initial download.
+// The optimized portrait loads slightly before it enters the viewport.
 if (p.photo) {
   const portrait = new IntersectionObserver(
     ([entry]) => {
       if (!entry.isIntersecting) return;
-      entry.target.innerHTML = image(p.photo, p.name);
+      entry.target.innerHTML = image(p.photoPreview || p.photo, p.name);
       portrait.disconnect();
     },
-    { rootMargin: "100px" },
+    { rootMargin: "160px" },
   );
   portrait.observe($(".photo"));
 }
@@ -343,31 +389,37 @@ p.projects.forEach((project) => {
   bindGallery(el.querySelector(".gallery"), project);
   if (project.sample) bindLab(el, project.sample);
 });
-// Reveal once and mark the section nearest the reading position.
-const reveal = new IntersectionObserver((entries) =>
-  entries.forEach(({ target, isIntersecting }) => {
-    if (isIntersecting) {
-      target.classList.remove("pending");
-      reveal.unobserve(target);
+
+// Highlight only technologies credited by the project in profile.js.
+const normalizeTech = (skill) => skill.toLowerCase().replace(/\.js$/, "");
+const result = document.createElement("div");
+result.className = "matches";
+result.setAttribute("role", "status");
+$("#skills").addEventListener("click", (event) => {
+  const chip = event.target.closest(".chip");
+  if (!chip) return;
+  const selected = chip.getAttribute("aria-pressed") === "false";
+  for (const other of document.querySelectorAll(".chip"))
+    other.setAttribute("aria-pressed", String(selected && other === chip));
+  const tech = normalizeTech(chip.textContent);
+  const matches = [];
+  for (const project of document.querySelectorAll("#projects article")) {
+    for (const tag of project.querySelectorAll(".tags span")) {
+      const match = selected && normalizeTech(tag.textContent) === tech;
+      tag.classList.toggle("matched", match);
+      if (match)
+        matches.push(
+          link(
+            project.querySelector("h3").firstChild.textContent,
+            "#" + project.id,
+          ),
+        );
     }
-  }),
-);
-const blocks = [...document.querySelectorAll(".block")];
-blocks.forEach((b) => reveal.observe(b));
-let active;
-function track() {
-  const distance = root.scrollHeight - innerHeight;
-  $("#progress").style.transform =
-    "scaleX(" + Math.min(1, scrollY / distance) + ")";
-  const current = blocks
-    .filter((b) => b.getBoundingClientRect().top < innerHeight * 0.4)
-    .pop();
-  if (current === active) return;
-  active = current;
-  document.querySelectorAll("nav a").forEach((a) => {
-    if (a.hash === "#" + active?.id) a.setAttribute("aria-current", "location");
-    else a.removeAttribute("aria-current");
-  });
-}
-addEventListener("scroll", track, { passive: true });
-track();
+  }
+  chip.closest(".row").append(result);
+  result.innerHTML = !selected
+    ? ""
+    : matches.length
+      ? "Used in " + matches.join(" ")
+      : "Not listed in the featured projects.";
+});

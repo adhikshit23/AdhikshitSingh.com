@@ -110,46 +110,54 @@ async function start() {
     blend: { value: 0 },
     clock: { value: 0 },
     lightMode: { value: 0 },
+    distanceFade: { value: 0 },
   };
   const sky = createEnvironment(uniforms.clock, simple),
     u = sky.uniforms;
   scene.add(sky.mesh);
-  function pair(from, to) {
-    geo.setAttribute("position", shapes[from].attributes.position);
-    geo.setAttribute("normal", shapes[from].attributes.normal);
-    geo.setAttribute("destination", shapes[to].attributes.position);
-    geo.setAttribute("endNormal", shapes[to].attributes.normal);
-    geo.setAttribute("occlusion", shapes[from].attributes.occlusion);
-    geo.setAttribute("endOcclusion", shapes[to].attributes.occlusion);
+  // Upload every pose once. Changing direction never swaps buffers or rebuilds
+  // the mesh. Blend the path and tube thickness separately to avoid pinching.
+  for (const [i, prefix] of [
+    [1, "ripple"],
+    [2, "orbit"],
+  ]) {
+    geo.setAttribute(prefix + "Position", shapes[i].attributes.position);
+    geo.setAttribute(prefix + "Normal", shapes[i].attributes.normal);
+    geo.setAttribute(prefix + "Shadow", shapes[i].attributes.occlusion);
   }
-  pair(0, 0);
   const material = new ShaderMaterial({
     uniforms,
     vertexShader: `
-      attribute vec3 destination,endNormal;
-      attribute float occlusion,endOcclusion;
+      attribute vec3 ripplePosition,rippleNormal,orbitPosition,orbitNormal;
+      attribute float occlusion,rippleShadow,orbitShadow;
       varying float shadow;
       uniform float blend;
       varying vec3 N,P;
       varying float along;
       void main(){
-        float t=smoothstep(0.,.83,blend-.085*(1.-cos(uv.x*6.2831853)));
-        N=normalMatrix*mix(normal,endNormal,t);
-        shadow=mix(occlusion,endOcclusion,t);
-        vec3 point=mix(position,destination,t);
+        float u=blend-.05*(1.-cos(uv.x*6.2831853));
+        float a=1.-smoothstep(0.,.90,u);
+        float c=smoothstep(1.,1.90,u);
+        float b=1.-a-c;
+        vec3 radial=a*normal+.975*b*rippleNormal+.8625*c*orbitNormal;
+        float radius=.8*a+.78*b+.69*c;
+        N=normalMatrix*radial;
+        shadow=dot(vec3(a,b,c),vec3(occlusion,rippleShadow,orbitShadow));
+        vec3 point=position*a+ripplePosition*b+orbitPosition*c;
+        point+=radial*(radius/max(.35,length(radial))-.8);
         P=(modelViewMatrix*vec4(point,1.)).xyz;
         along=uv.x;
         gl_Position=projectionMatrix*vec4(P,1.);
       }`,
     fragmentShader: `
-      uniform float clock,lightMode;
+      uniform float clock,lightMode,distanceFade;
       varying float shadow;
       varying vec3 N,P;
       varying float along;
       void main(){
         vec3 n=normalize(N);
         vec3 light=normalize(vec3(-.54+.25*sin(clock*.7),.84,.48));
-        float phase=along*212.-clock*.18;
+        float phase=along*212.-clock*.034;
         float fade=1.-smoothstep(.22,.7,fwidth(phase));
         float wave=cos(phase*6.2831853);
         float groove=pow(.5+.5*wave,3.);
@@ -162,121 +170,57 @@ async function start() {
         col+=vec3(.18,.117,.055)*fade*pow(.5+.5*sin(phase*6.2831853),4.);
         col*=1.-shadow*vec3(.71,.93,.93);
         col+=mix(vec3(.35,.27,.2),vec3(.35,.44,.58),lightMode)*pow(1.-abs(n.z),2.6);
-        gl_FragColor=vec4(col,1.);
+        gl_FragColor=vec4(mix(col,vec3(.52,.38,.37),distanceFade*.24),1.);
       }`,
   });
   const knot = new Mesh(geo, material);
   scene.add(knot);
   await renderer.compileAsync(scene, camera);
-  let playing = !reduced.matches,
-    visible = false,
-    last = 0,
-    frame = 0,
-    time = 0;
-  let x = 0,
-    y = 0,
-    tx = 0,
-    ty = 0,
-    drag;
-  let index = 0,
-    target = 0,
-    transition = 1,
-    px = 0,
-    py = 0,
-    tiltX = 0,
-    tiltY = 0;
-  const label = document.querySelector("#figure");
-  function switchShape(direction) {
-    target = (target + direction + names.length) % names.length;
-    label.textContent = "Fig. 0" + (target + 1) + "  /  " + names[target];
-    canvas.ariaLabel =
-      "Orange " +
-      names[target] +
-      " sculpture. Drag or use arrow keys to rotate.";
-    if (!reduced.matches)
-      label.animate(
-        [
-          { opacity: 0, transform: "translateY(6px)" },
-          { opacity: 1, transform: "none" },
-        ],
-        { duration: 390 },
-      );
-    request();
-  }
-  for (const [id, dir] of [
-    ["prev", -1],
-    ["next", 1],
-  ]) {
-    const control = document.getElementById(id);
-    control.hidden = false;
-    control.onclick = () => switchShape(dir);
-  }
-  // Track the pointer gently without taking over page scrolling.
-
-  let w = 0,
-    h = 0,
-    dpr = 1,
-    slow = 0,
-    fast = 0,
-    autoShape = 0,
-    heat = 0,
-    burst = 0,
-    entry = playing && !scrollY ? 0 : 1;
-  let vx = 0,
-    vy = 0,
-    lastMove = 0,
-    goalX = 0,
-    goalY = 0,
-    scrollAngle = 0;
+  const label = document.querySelector("#figure"),
+    j = journey;
   const events = new AbortController();
   const listen = (el, name, fn) =>
     el.addEventListener(name, fn, { signal: events.signal });
-  listen(document, "pointermove", (e) => {
-    if (!playing || drag) return;
-    goalX = e.clientX / w - 0.5;
-    goalY = e.clientY / h - 0.5;
-    burst = Math.min(1, Math.hypot(e.movementX, e.movementY) * 0.025);
-  });
-  listen(document, "pointerdown", (e) => {
-    if (e.pointerType === "touch" && playing) {
-      goalX = e.clientX / w - 0.5;
-      goalY = e.clientY / h - 0.5;
-      burst = 1;
-    }
-  });
-  listen(document, "pointerleave", () => {
-    goalX = goalY = 0;
-  });
-  listen(document, "integrity", (e) => {
-    heat = Number(e.detail);
-    request();
-  });
-  journey.refresh = () => {
-    if (autoShape !== journey.form) {
-      autoShape = journey.form;
-      if (playing && autoShape !== target) switchShape(autoShape - target);
-    }
-    request();
-  };
-  const themeObserver = new MutationObserver(request);
-  themeObserver.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-theme"],
-  });
-  const modalObserver = new MutationObserver(request);
-  modalObserver.observe(document.querySelector("dialog"), {
-    attributes: true,
-    attributeFilter: ["open"],
-  });
+  let w,
+    h,
+    cap,
+    slow = 0,
+    fast = 0,
+    dirty = true,
+    clock = 0,
+    entry = j.playing && scrollY < 10 ? 0 : 1;
+  let tx = 0,
+    ty = 0,
+    x = 0,
+    y = 0,
+    vx = 0,
+    vy = 0,
+    drag,
+    mouseX = 0,
+    mouseY = 0,
+    burst = 0;
+  let manual = 0,
+    chosen = false,
+    from = 0,
+    elapsed = 1,
+    previous = -1;
+  let heat = Number(
+    document.querySelector(".bench")?.dataset.state === "tampered",
+  );
+  const request = () => (dirty = true);
+  j.invalidate = request;
+  const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+  const ease = (t) => t * t * (3 - 2 * t);
   function resize() {
     w = surface.clientWidth;
     h = surface.clientHeight;
-    dpr = Math.min(
+    if (!w || !h) return;
+    cap = Math.min(
       devicePixelRatio,
       simple ? 1.25 : 1.6,
-      Math.sqrt(2450000 / (w * h)),
+      Math.sqrt(2200000 / (w * h)),
     );
-    renderer.setPixelRatio(dpr);
+    renderer.setPixelRatio(cap);
     renderer.setSize(w, h, false);
     u.aspect.value = w / h;
     request();
@@ -284,115 +228,120 @@ async function start() {
   const sizeObserver = new ResizeObserver(resize);
   sizeObserver.observe(surface);
   resize();
-  function frameScene(dt, ease) {
-    const j = journey;
-    // Reframe the existing camera instead of moving or resizing the canvas.
-    entry = playing ? Math.min(1, entry + dt * 1.2) : 1;
-    const zoom = 1 - 0.38 * (1 - entry) ** 3;
-    const units = 8.18 / (Math.max(1, j.size) * zoom);
-    camera.left = -j.x * units;
-    camera.right = (w - j.x) * units;
-    camera.top = j.y * units;
-    camera.bottom = (j.y - h) * units;
-    camera.updateProjectionMatrix();
-    const dark = Number(document.documentElement.dataset.theme === "dark");
-    u.night.value = dark;
-    uniforms.lightMode.value =
-      j.labTop < 0.5 && j.labEnd > 0.5 ? 1 : dark * 0.5;
-    u.phase.value = j.progress;
-    u.glow.value = j.glow;
-    u.chapter.value +=
-      (j.chapter - u.chapter.value) * (playing ? ease * 0.45 : 1);
-    u.anchor.value.set(j.x / w, j.y / h, j.size / h);
-    u.zones.value.set(j.gameTop, j.labTop, j.labEnd);
-    if (playing) {
-      scrollAngle += (j.progress * 3 - scrollAngle) * ease;
-      px += (goalX - px) * ease * 0.6;
-      py += (goalY - py) * ease * 0.6;
-      u.pointer.value.set(px, py);
-      u.velocity.value +=
-        (Math.max(burst, j.velocity) - u.velocity.value) * ease;
-      j.velocity *= 1 - ease;
-      burst *= 1 - ease;
-    }
-    u.alertness.value += (heat - u.alertness.value) * (playing ? ease : 1);
-    // Use sustained frame pressure, never a single long frame, to change resolution.
-    if (playing && entry === 1) {
-      slow = dt > 0.024 ? slow + 1 : Math.max(0, slow - 1);
-      fast = dt < 0.019 ? fast + 1 : 0;
-      if (slow > 28 && renderer.getPixelRatio() > 0.8) {
-        renderer.setPixelRatio(Math.max(0.8, renderer.getPixelRatio() * 0.8));
-        slow = 0;
-      } else if (fast > 300 && renderer.getPixelRatio() < dpr) {
-        renderer.setPixelRatio(Math.min(dpr, renderer.getPixelRatio() + 0.1));
-        fast = 0;
-      }
+  const themeObserver = new MutationObserver(request);
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+  function quality(dt) {
+    // Resolution changes use seconds of sustained load, independent of refresh rate.
+    slow = clamp(slow + (dt > 0.024 ? dt : -dt), 0, 0.8);
+    fast = dt < 0.018 ? fast + dt : 0;
+    const ratio = renderer.getPixelRatio();
+    if (slow > 0.72 && ratio > 0.83) {
+      renderer.setPixelRatio(Math.max(0.82, ratio * 0.82));
+      slow = 0;
+    } else if (fast > 6 && ratio < cap) {
+      renderer.setPixelRatio(Math.min(cap, ratio + 0.1));
+      fast = 0;
     }
   }
-  function render(now) {
-    frame = 0;
-    if (
-      !visible ||
-      document.hidden ||
-      context.isContextLost() ||
-      document.querySelector("dialog").open
-    )
-      return;
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    if (playing && !drag) time += dt;
-    const ease = 1 - Math.exp(-dt * 10);
-    if (transition === 1 && index !== target) {
-      pair(index, target);
-      index = target;
-      transition = 0;
-    }
-    transition = reduced.matches ? 1 : Math.min(1, transition + dt * 1.13);
-    uniforms.blend.value = transition;
-    uniforms.clock.value = time;
-    if (playing && !drag) {
-      tiltX += (py * 0.45 - tiltX) * ease * 0.45;
-      tiltY += (px * 0.5 - tiltY) * ease * 0.45;
-    }
-    if (playing && !drag) {
-      tx += vx * dt;
-      ty += vy * dt;
-      vx *= Math.exp(-5 * dt);
-      vy *= Math.exp(-5 * dt);
-    }
-    frameScene(dt, ease);
-    x += (tx - x) * (reduced.matches ? 1 : ease);
-    y += (ty - y) * (reduced.matches ? 1 : ease);
-    knot.rotation.set(
-      0.1 + 0.21 * Math.sin(time * 0.45) + x + tiltX,
-      -0.14 + 0.26 * Math.sin(time * 0.36) + y + tiltY,
-      2.77 -
-        0.6 * (1 - entry) ** 3 +
-        time * 0.08 +
-        scrollAngle +
-        Math.sin(transition * Math.PI) * 0.48,
-    );
-    knot.position.y = 0.07 * Math.sin(time * 1.7);
-    renderer.render(scene, camera);
-    if (!surface.classList.contains("ready")) surface.classList.add("ready");
-    if (
-      playing ||
-      transition < 1 ||
-      index !== target ||
-      Math.abs(tx - x) + Math.abs(ty - y) > 0.001
-    )
+  function describe(n) {
+    if (n === previous) return;
+    previous = n;
+    label.textContent = "Fig. 0" + (n + 1) + "  /  " + names[n];
+    canvas.ariaLabel =
+      "Orange " + names[n] + " sculpture. Drag or use arrow keys to rotate.";
+  }
+  for (const [id, direction] of [
+    ["prev", -1],
+    ["next", 1],
+  ]) {
+    const control = document.getElementById(id);
+    control.hidden = false;
+    control.onclick = () => {
+      chosen = true;
+      from = uniforms.blend.value;
+      manual =
+        (Math.max(0, previous) + direction + names.length) % names.length;
+      elapsed = j.playing ? 0.001 : 1;
+      describe(manual);
       request();
+    };
   }
-  function request() {
-    if (visible && !document.hidden && !frame)
-      frame = requestAnimationFrame(render);
+  function control() {
+    const playing = j.playing || optIn;
+    button.innerHTML = icon(playing ? "pause" : "play");
+    button.ariaLabel = (playing ? "Pause" : "Play") + " animation";
+    if (!playing) {
+      vx = vy = burst = 0;
+      entry = elapsed = 1;
+    }
+    request();
   }
-  const visibleObserver = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  let optIn = false;
+  button.hidden = false;
+  button.onclick = () => {
+    if (reduced.matches) {
+      optIn = !optIn;
+      control();
+    } else j.pause(j.playing);
+  };
+  j.onMode = () => {
+    optIn = false;
+    control();
+  };
+  control();
+
+  listen(document, "integrity", (e) => {
+    heat = Number(e.detail);
     request();
   });
-  visibleObserver.observe(surface);
-  listen(document, "visibilitychange", request);
+  listen(document, "pointermove", (e) => {
+    if (!j.playing || drag || e.pointerType === "touch") return;
+    mouseX = e.clientX / w - 0.5;
+    mouseY = e.clientY / h - 0.5;
+    burst = Math.max(
+      burst,
+      Math.min(1, Math.hypot(e.movementX, e.movementY) * 0.025),
+    );
+  });
+  listen(document, "pointerdown", (e) => {
+    if (!j.playing) return;
+    mouseX = e.clientX / w - 0.5;
+    mouseY = e.clientY / h - 0.5;
+    u.ripple.value.set(e.clientX / w, e.clientY / h, 0);
+  });
+  listen(document, "pointerleave", () => (mouseX = mouseY = 0));
+  listen(canvas, "pointerdown", (e) => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    vx = vy = 0;
+    canvas.setPointerCapture(e.pointerId);
+    drag = e;
+  });
+  listen(canvas, "pointermove", (e) => {
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const dt = Math.max(0.005, (e.timeStamp - drag.timeStamp) / 1000);
+    const dx = (e.clientY - drag.clientY) * 0.007,
+      dy = (e.clientX - drag.clientX) * 0.007;
+    tx += dx;
+    ty += dy;
+    vx = clamp(dx / dt, -2.7, 2.7);
+    vy = clamp(dy / dt, -2.7, 2.7);
+    drag = e;
+    request();
+  });
+  listen(canvas, "lostpointercapture", (e) => {
+    if (drag && e.timeStamp - drag.timeStamp > 75) vx = vy = 0;
+    drag = null;
+  });
+  listen(canvas, "keydown", (e) => {
+    if (!e.key.startsWith("Arrow")) return;
+    e.preventDefault();
+    tx += e.key === "ArrowDown" ? 0.2 : e.key === "ArrowUp" ? -0.2 : 0;
+    ty += e.key === "ArrowRight" ? 0.2 : e.key === "ArrowLeft" ? -0.2 : 0;
+    request();
+  });
   listen(surface, "webglcontextlost", () => {
     surface.classList.remove("ready");
     document.body.classList.add("no-gl");
@@ -401,67 +350,94 @@ async function start() {
     document.body.classList.remove("no-gl");
     request();
   });
+  const dialog = document.querySelector("dialog");
+  j.render = (dt, changed) => {
+    const playing = j.playing || optIn;
+    if (!dirty && !playing && !changed) return;
+    if (!w || !h || dialog.open || context.isContextLost()) return;
+    dirty = false;
+    if (playing) {
+      clock += dt * (1 + 0.29 * Math.abs(j.velocity));
+      entry = Math.min(1, entry + dt * 1.38);
+      elapsed = Math.min(1, elapsed + dt * 1.65);
+      u.pointer.value.x +=
+        (mouseX - u.pointer.value.x) * (1 - Math.exp(-5 * dt));
+      u.pointer.value.y +=
+        (mouseY - u.pointer.value.y) * (1 - Math.exp(-5 * dt));
+      u.ripple.value.z += dt;
+      u.velocity.value +=
+        (burst + Math.abs(j.velocity) - u.velocity.value) *
+        (1 - Math.exp(-9 * dt));
+      burst *= Math.exp(-7 * dt);
+      if (!drag) {
+        const friction = Math.exp(-8 * dt);
+        tx += (vx * (1 - friction)) / 8;
+        ty += (vy * (1 - friction)) / 8;
+        vx *= friction;
+        vy *= friction;
+      }
+      if (entry === 1) quality(dt);
+    }
+    const response = playing ? 1 - Math.exp(-dt * (drag ? 34 : 16)) : 1;
+    x += (tx - x) * response;
+    y += (ty - y) * response;
+    const dark = Number(document.documentElement.dataset.theme === "dark");
+    u.night.value = dark;
+    uniforms.clock.value = clock;
+    uniforms.lightMode.value = dark * 0.34 + (1 - dark * 0.34) * j.cool;
+    uniforms.distanceFade.value = j.depth;
+    u.phase.value = j.progress;
+    u.glow.value = j.glow;
+    u.chapter.value = j.chapter;
+    u.anchor.value.set(j.x / w, j.y / h, j.size / h);
+    u.zones.value.set(j.gameTop, j.labTop, j.labEnd);
+    u.alertness.value +=
+      (heat - u.alertness.value) * (playing ? 1 - Math.exp(-9 * dt) : 1);
+
+    // Travel is reversible even in the middle of a morph. The visitor's
+    // manually selected pose blends into the first automatic destination.
+    const selection = from + (manual - from) * ease(elapsed);
+    const form = reduced.matches
+      ? selection
+      : j.form + (chosen ? j.manualWeight : 0) * (selection - j.form);
+    const value = clamp(form, 0, 2);
+    uniforms.blend.value = value;
+    if (elapsed === 1) describe(Math.round(value));
+    const zoom = 1 - 0.15 * (1 - entry) ** 3;
+    const units = 8.18 / (Math.max(1, j.size) * zoom);
+    camera.left = -j.x * units;
+    camera.right = (w - j.x) * units;
+    camera.top = j.y * units;
+    camera.bottom = (j.y - h) * units;
+    camera.updateProjectionMatrix();
+    // Angle is bounded. Idle light may drift, but the object cannot spin away.
+    knot.rotation.set(
+      0.16 +
+        x +
+        0.036 * Math.sin(clock * 0.39) +
+        u.pointer.value.y * 0.08 +
+        j.turn * 0.27,
+      -0.09 +
+        y +
+        0.041 * Math.sin(clock * 0.32) +
+        u.pointer.value.x * 0.1 -
+        j.turn * 0.21,
+      2.91 + j.turn + 0.026 * Math.sin(clock * 0.27) - 0.09 * (1 - entry) ** 3,
+    );
+    renderer.render(scene, camera);
+    if (!surface.classList.contains("ready")) surface.classList.add("ready");
+  };
   listen(window, "pagehide", (e) => {
     if (e.persisted) return;
     events.abort();
-    cancelAnimationFrame(frame);
-    for (const o of [
-      themeObserver,
-      modalObserver,
-      sizeObserver,
-      visibleObserver,
-    ])
-      o.disconnect();
+    j.render = null;
+    sizeObserver.disconnect();
+    themeObserver.disconnect();
     for (const g of [...shapes, geo, sky.mesh.geometry]) g.dispose();
     material.dispose();
     sky.mesh.material.dispose();
     renderer.dispose();
   });
-  function control() {
-    document.body.classList.toggle("paused", !playing);
-    button.innerHTML = icon(playing ? "pause" : "play");
-    button.ariaLabel = (playing ? "Pause" : "Play") + " animation";
-    request();
-  }
-  button.onclick = () => {
-    playing = !playing;
-    control();
-  };
-  reduced.onchange = () => {
-    playing = !reduced.matches;
-    control();
-  };
-  button.hidden = false;
-  control();
-  journey.refresh();
-  canvas.onpointerdown = (e) => {
-    vx = vy = 0;
-    lastMove = e.timeStamp;
-    canvas.setPointerCapture(e.pointerId);
-    drag = [e.clientX, e.clientY];
-  };
-  canvas.onpointermove = (e) => {
-    if (!drag) return;
-    const factor = 0.009 / Math.max(0.016, (e.timeStamp - lastMove) / 1000);
-    lastMove = e.timeStamp;
-    vx = Math.max(-4, Math.min(4, (e.clientY - drag[1]) * factor));
-    vy = Math.max(-4, Math.min(4, (e.clientX - drag[0]) * factor));
-    tx += (e.clientY - drag[1]) * 0.009;
-    ty += (e.clientX - drag[0]) * 0.009;
-    drag = [e.clientX, e.clientY];
-    request();
-  };
-  canvas.onlostpointercapture = (e) => {
-    if (e.timeStamp - lastMove > 90) vx = vy = 0;
-    drag = null;
-  };
-  canvas.onkeydown = (e) => {
-    if (!e.key.startsWith("Arrow")) return;
-    e.preventDefault();
-    tx += e.key === "ArrowDown" ? 0.2 : e.key === "ArrowUp" ? -0.2 : 0;
-    ty += e.key === "ArrowRight" ? 0.2 : e.key === "ArrowLeft" ? -0.2 : 0;
-    request();
-  };
 }
 if (typeof WebGL2RenderingContext === "undefined") fallback();
 else

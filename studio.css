@@ -1,17 +1,17 @@
-/* Shared light, controls, and the two prototype scenes. */
+/* Shared light, controls and scene styling */
 :root {
   --bar: 98px;
   --sub: #504943;
   --pane: 255 254 250;
   --edge: 255 255 255;
-  --glass-alpha: 0.48;
+
   --sky: #faf9f6;
 }
 [data-theme="dark"]:root {
   --sub: #dbd5d1;
   --pane: 35 33 36;
   --edge: 255 236 223;
-  --glass-alpha: 0.68;
+
   --sky: #151514;
 }
 body {
@@ -38,39 +38,6 @@ body:not(.no-gl) :is(#play, #prev, #next)[hidden] {
 body:not(:has(#environment.ready)) .drag {
   visibility: hidden;
 }
-.glass {
-  --mx: 28%;
-  --my: 0%;
-  background: rgb(var(--pane) / 0.94);
-  border: 1px solid rgb(var(--edge) / 0.48);
-  box-shadow:
-    inset 1px 1px 1px rgb(var(--edge) / 0.37),
-    inset -1px -1px 1px #a299d337,
-    0 6px 20px #5020100d,
-    0 2px 4px #24144209;
-}
-@supports (
-  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
-) {
-  .glass {
-    background:
-      radial-gradient(
-        130px 78px at var(--mx) var(--my),
-        rgb(var(--edge) / 0.21),
-        transparent
-      ),
-      linear-gradient(
-        150deg,
-        rgb(var(--edge) / 0.09),
-        transparent 40%,
-        #ffbea60d 70%,
-        rgb(var(--edge) / 0.14)
-      ),
-      rgb(var(--pane) / var(--glass-alpha));
-    -webkit-backdrop-filter: blur(20px) saturate(1.35);
-    backdrop-filter: blur(20px) saturate(1.35);
-  }
-}
 header {
   position: fixed;
   top: clamp(12px, 2.6vh, 26px);
@@ -86,16 +53,7 @@ header {
   padding: 0 12px 0 26px;
   position: relative;
   pointer-events: auto;
-  transition:
-    width 0.55s var(--ease),
-    height 0.55s var(--ease),
-    translate 0.55s var(--ease);
-  --glass-alpha: 0.74;
-}
-header.compact .bar {
-  height: 58px;
-  width: min(94%, 1000px);
-  translate: 0 -5px;
+  transform-origin: 50% 0;
 }
 .brand {
   font-size: 27px;
@@ -124,31 +82,6 @@ header.compact .bar {
 }
 .bar .pill {
   margin-left: 6px;
-}
-.bar:before,
-.glass.pill:before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  pointer-events: none;
-  border-radius: inherit;
-  padding: 1.5px;
-  background:
-    radial-gradient(170px 90px at var(--mx) var(--my), #fff, transparent),
-    linear-gradient(115deg, #ffbea66e, transparent 28% 64%, #c9beff59, #fff7);
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-}
-.glass.pill {
-  position: relative;
-}
-@supports not (mask-composite: exclude) {
-  .bar:before,
-  .glass.pill:before {
-    display: none;
-  }
 }
 #progress {
   left: 4%;
@@ -190,7 +123,7 @@ nav {
   border-radius: 50%;
 }
 h1 {
-  font-size: min(13.1vw, 20.4svh, 240px);
+  font-size: min(12.2vw, 20.4svh, 235px);
   line-height: 0.93;
   letter-spacing: -0.063em;
   font-weight: 700;
@@ -271,15 +204,6 @@ h1:has(#name:empty) {
 }
 .controls {
   gap: 8px;
-}
-.art {
-  position: absolute;
-  width: min(52vw, 79svh, 930px);
-  aspect-ratio: 1;
-  top: 50%;
-  left: 76%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
 }
 #shape {
   position: fixed;
@@ -435,7 +359,7 @@ body:not(:has(#environment.ready)) .lab:before {
   padding: 10px clamp(18px, 2.4vw, 36px) 24px;
   border-radius: 26px;
   min-width: 0;
-  --glass-alpha: 0.76;
+  --glass-alpha: 0.36;
   border-color: #afcafa46;
   box-shadow:
     0 22px 80px #0003,
@@ -463,7 +387,7 @@ body:not(:has(#environment.ready)) .lab:before {
 }
 #sample {
   display: block;
-  resize: vertical;
+  resize: none;
   width: 100%;
   height: 8em;
   min-height: 6em;
@@ -549,10 +473,6 @@ body:not(:has(#environment.ready)) .lab:before {
   .experiment {
     gap: 32px;
   }
-  .art {
-    left: 75%;
-    width: 51vw;
-  }
   #degree {
     max-width: 37ch;
   }
@@ -583,17 +503,6 @@ body:not(:has(#environment.ready)) .lab:before {
 @media (max-width: 760px) {
   :root {
     --bar: 84px;
-  }
-  .bar,
-  header.compact .bar {
-    width: 92%;
-    height: 54px;
-    padding: 0 7px 0 16px;
-  }
-  header.compact .bar {
-    width: calc(100% - 78px);
-    margin-left: 12px;
-    translate: none;
   }
   .brand {
     font-size: 22px;
@@ -642,11 +551,6 @@ body:not(:has(#environment.ready)) .lab:before {
     max-width: 100%;
     font-size: clamp(14px, 3.7vw, 18px);
     line-height: 1.42;
-  }
-  .art {
-    width: min(65vw, 330px);
-    left: 64%;
-    top: var(--art-top, 47%);
   }
   .drag {
     width: 52px;
@@ -723,28 +627,704 @@ body:not(:has(#environment.ready)) .lab:before {
   .glyph b {
     transition: font-weight 0.14s ease-out;
   }
-  .pill:active,
-  .circle:active {
-    scale: 0.95;
-  }
-  .availability span:first-child {
-    animation: spin 18s linear infinite;
-  }
   .scroll i {
     animation: scrollCue 2.4s ease-in-out infinite;
   }
-  .paused .availability span:first-child,
   .paused .scroll i {
     animation-play-state: paused;
   }
-  @keyframes spin {
-    to {
-      rotate: 360deg;
-    }
-  }
+
   @keyframes scrollCue {
     50% {
       translate: 0 5px;
     }
   }
+}
+/* Editorial rhythm and scroll artwork clearances */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+html.lenis,
+html:has(.paused) {
+  scroll-behavior: auto;
+}
+[data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+#shape {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+#shape:focus-visible {
+  outline-offset: -3px;
+}
+.away #shape:focus-visible {
+  outline-width: 10px;
+}
+#home .word {
+  perspective: 1100px;
+  clip-path: inset(-0.08em -0.15em -0.025em);
+}
+#home .word:last-child {
+  clip-path: inset(-0.04em -0.16em -0.3em);
+}
+#home .glyph b {
+  transform-origin: 50% 85%;
+}
+#about {
+  padding-top: clamp(86px, 10vw, 154px);
+}
+.section-head {
+  align-self: start;
+}
+.section-head h2 {
+  font-size: clamp(39px, 4.45vw, 76px);
+  line-height: 1.05;
+}
+#certificates h2 {
+  font-size: clamp(36px, 3.9vw, 62px);
+}
+.philosophy {
+  margin: clamp(70px, 9vw, 156px) 0 22px;
+}
+.philosophy figcaption {
+  margin-bottom: 24px;
+  letter-spacing: 0.13em;
+}
+.philosophy blockquote {
+  margin: 0;
+  font-size: clamp(36px, 4.55vw, 78px);
+  font-weight: 650;
+  line-height: 1.09;
+  letter-spacing: -0.06em;
+  text-wrap: balance;
+}
+.philosophy strong {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  transform-origin: left center;
+  margin-top: 0.12em;
+  font-size: 1.31em;
+  letter-spacing: -0.07em;
+  color: var(--orange);
+  font-weight: 760;
+}
+.philosophy blockquote span {
+  color: inherit;
+}
+.philosophy blockquote.lit span {
+  color: color-mix(in srgb, currentColor var(--lit, 0%), var(--muted));
+}
+:root {
+  --muted: #706966;
+}
+[data-theme="dark"]:root {
+  --muted: #b4adab;
+}
+#skills .row {
+  gap: 16px;
+  position: relative;
+  padding-bottom: 35px;
+}
+#skills .row + .row {
+  margin-top: 17px;
+  padding-top: 21px;
+}
+#skills .tags {
+  gap: 12px;
+}
+.matches {
+  font-size: 14px;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+.matches a {
+  margin-left: 0.4em;
+}
+.tags span.matched {
+  border-color: var(--orange);
+  box-shadow: inset 0 0 20px #ff571d40;
+}
+.interlude {
+  position: relative;
+  width: 100vw;
+  left: calc(50% - 50vw);
+  overflow: clip;
+  padding: clamp(32px, 6vw, 92px) 0 12vh;
+  line-height: 1.04;
+  font-weight: 760;
+  letter-spacing: -0.045em;
+  font-size: min(7.6vw, 139px);
+  text-transform: uppercase;
+  pointer-events: none;
+  user-select: none;
+}
+.interlude span {
+  display: block;
+  white-space: nowrap;
+  width: max-content;
+}
+.interlude i {
+  display: inline;
+  font-style: normal;
+  color: var(--orange);
+}
+.interlude span + span {
+  -webkit-text-stroke: 1.5px var(--ink);
+  color: transparent;
+  margin-left: 0;
+}
+.interlude span + span i {
+  -webkit-text-stroke: 0;
+}
+.interlude span + span::before {
+  content: attr(data-line);
+  position: absolute;
+  color: var(--ink);
+  clip-path: inset(0 0 0 var(--fill, 100%));
+  -webkit-text-stroke: 0;
+}
+#projects {
+  color-scheme: dark;
+  --ink: #faf9f6;
+  --line: #ffffff40;
+  --sub: #dbd6e5;
+  --pane: 30 22 43;
+  --edge: 255 244 242;
+  --tile: #1e1729;
+  color: var(--ink);
+  border: 0;
+  position: relative;
+  isolation: isolate;
+  padding: clamp(100px, 13vh, 150px) 0 0;
+}
+#projects:before {
+  content: "";
+  position: absolute;
+  inset: -56px calc(50% - 50vw);
+  z-index: -1;
+  background: linear-gradient(110deg, #24144233, transparent 55%);
+  mask: linear-gradient(
+    transparent,
+    black 120px calc(100% - 120px),
+    transparent
+  );
+}
+body:not(:has(#environment.ready)) #projects:before {
+  background: #1a1525;
+}
+#projects .showcase .link {
+  margin-top: 8px;
+}
+#projects .circle:focus-visible,
+#projects .link:focus-visible {
+  outline-color: #ffbea6;
+}
+#consolevault h3 {
+  font-size: clamp(36px, 4.6vw, 78px);
+  letter-spacing: -0.064em;
+}
+#education {
+  border-top: 0;
+  padding-top: clamp(100px, 13vh, 170px);
+}
+#contact {
+  min-height: min(82svh, 880px);
+  align-content: center;
+  grid-template-columns: 0.87fr 1.13fr;
+}
+#contact .section-head,
+#contact .content {
+  grid-column: 2;
+}
+#contact h2 {
+  font-size: clamp(64px, 10vw, 155px);
+  line-height: 1;
+  letter-spacing: -0.075em;
+}
+#contact .link.pill {
+  margin-right: 0;
+}
+#contact .content > .row {
+  row-gap: 12px;
+}
+@media (min-width: 1051px) {
+  .lab-top {
+    display: flex;
+    gap: 5%;
+  }
+  .orbit-slot {
+    order: -1;
+    width: min(18vw, 250px);
+    height: min(18vw, 250px);
+  }
+  .lab-top > div:first-child {
+    flex: 1;
+  }
+}
+@media (max-width: 1050px) {
+  #contact {
+    grid-template-columns: 1fr;
+  }
+  #contact .section-head,
+  #contact .content {
+    grid-column: 1;
+  }
+  .section-head h2 {
+    font-size: clamp(36px, 6vw, 58px);
+  }
+  .philosophy blockquote {
+    font-size: clamp(35px, 7.7vw, 68px);
+  }
+  .interlude {
+    padding-top: 0;
+  }
+  .interlude span + span {
+    -webkit-text-stroke: 1px var(--ink);
+  }
+  #contact {
+    min-height: calc(100svh - 82px);
+  }
+  #contact h2 {
+    font-size: clamp(41px, 13.2vw, 120px);
+  }
+  #skills .tags {
+    gap: 10px;
+  }
+  #contact .row h3 {
+    font-size: 19px;
+  }
+}
+@media (max-width: 760px) {
+  .philosophy {
+    margin-top: 48px;
+  }
+  .philosophy figcaption {
+    font-size: 11px;
+    margin-bottom: 16px;
+  }
+  .philosophy blockquote {
+    letter-spacing: -0.055em;
+  }
+  #home .word:last-child {
+    padding-bottom: 0.04em;
+  }
+  #contact .content > .row {
+    gap: 12px;
+  }
+  #contact .link.pill {
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  #projects .showcase {
+    gap: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .interlude {
+    font-size: 7.6vw;
+    display: grid;
+    justify-content: center;
+  }
+  .interlude span + span {
+    margin: auto;
+    color: var(--ink);
+    -webkit-text-stroke: 0;
+  }
+}
+/* The thin rim catches light. Only the borrowed backdrop is refracted. */
+.glass {
+  --mx: 24%;
+  --my: 0%;
+  --rim: 1.35px;
+  position: relative;
+  background: rgb(var(--pane) / 0.95);
+  border: 1px solid rgb(var(--edge) / 0.45);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.62),
+    inset 1px 0 1px #ffb59258,
+    inset -1px -1px 2px #a7afff45,
+    inset 0 -3px 7px #77563709,
+    0 4px 12px #321c1c0b,
+    0 1px 2px #140c1a14;
+}
+.glass.drag {
+  position: absolute;
+}
+.glass.bar {
+  --glass-alpha: 0.33;
+  --blur: 6px;
+  --rim: 1.7px;
+}
+header.on-night .bar {
+  --glass-alpha: 0.4;
+  --pane: 15 18 34;
+  --edge: 207 218 255;
+  --ink: #faf9f6;
+  --bg: #141320;
+  color: var(--ink);
+  border-color: #ecfbff42;
+  box-shadow:
+    inset 0 1px 1px #fffe,
+    inset 0 -1px 2px #8587f738,
+    0 7px 22px #07070920;
+}
+[data-theme="dark"] .glass.bar {
+  --glass-alpha: 0.46;
+}
+[data-theme="dark"] header.on-night .bar {
+  --glass-alpha: 0.29;
+}
+dialog.glass {
+  position: fixed;
+  --glass-alpha: 0.84;
+  --blur: 13px;
+  --rim: 2px;
+  box-shadow:
+    inset 0 1px 2px #fff7,
+    0 30px 100px #0806104a;
+}
+.glass.card {
+  --glass-alpha: 0.16;
+  --blur: 2px;
+  --rim: 1px;
+}
+.chip {
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  padding: 10px 19px;
+  min-height: 44px;
+  border-radius: 100px;
+  --glass-alpha: 0.22;
+  --blur: 1px;
+}
+.chip[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--ink);
+}
+.chip:active {
+  cursor: grabbing;
+}
+@supports (
+  (backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))
+) {
+  :root {
+    --glass-alpha: 0.24;
+  }
+  [data-theme="dark"]:root {
+    --glass-alpha: 0.28;
+  }
+  .glass {
+    background:
+      radial-gradient(
+        ellipse 125px 56px at var(--mx) var(--my),
+        rgb(var(--edge) / 0.28),
+        transparent
+      ),
+      linear-gradient(
+        154deg,
+        rgb(var(--edge) / 0.14),
+        transparent 32% 64%,
+        #d7c7fe0a 85%,
+        #fff1
+      ),
+      rgb(var(--pane) / var(--glass-alpha));
+    -webkit-backdrop-filter: blur(var(--blur, 3px)) saturate(1.17);
+    backdrop-filter: blur(var(--blur, 3px)) saturate(1.17);
+  }
+  .glass.bar {
+    background-image:
+      radial-gradient(
+        ellipse 168px 65px at var(--mx) var(--my),
+        rgb(var(--edge) / 0.27),
+        transparent
+      ),
+      linear-gradient(
+        180deg,
+        transparent,
+        rgb(var(--pane) / 0.46) 37% 63%,
+        transparent
+      );
+  }
+  .glass.chip,
+  .glass.card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .glass.chip:hover,
+    .glass.card:hover {
+      backdrop-filter: blur(2px) saturate(1.25);
+    }
+  }
+}
+@supports (mask-composite: exclude) {
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: var(--rim);
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        ellipse 136px 68px at var(--mx) var(--my),
+        white,
+        transparent
+      ),
+      linear-gradient(
+        125deg,
+        #fff9,
+        #ffe3cb99 9%,
+        #a87a603d 22%,
+        transparent 32%,
+        #fff9 62%,
+        #ffddcb85 75%,
+        #a2a1d350 92%,
+        #fffe
+      );
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+}
+[data-theme="dark"] .glass,
+.lab .glass {
+  border-color: #ffffff24;
+  box-shadow:
+    inset 0 1px 1px #fff4,
+    inset 1px 0 2px #ffae8b2e,
+    inset -1px -2px 3px #c6ceff1a,
+    0 6px 16px #09051329;
+}
+.glass.pill:hover,
+.controls .circle:hover {
+  color: var(--ink);
+  border-color: rgb(var(--edge) / 0.75);
+}
+.glass.pill,
+.chip,
+.card,
+.bar .circle,
+.bar .pill {
+  transform-origin: center;
+}
+.pill,
+.chip,
+.circle {
+  isolation: isolate;
+}
+.pill::after,
+.chip::after,
+.circle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse at var(--mx, 50%) var(--my, 50%),
+    #ffffff80,
+    transparent 67%
+  );
+}
+.pill,
+.circle {
+  position: relative;
+}
+@keyframes release {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.78);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pulse:after {
+    animation: release 0.46s ease-out;
+  }
+}
+#nav {
+  position: relative;
+  isolation: isolate;
+}
+.droplet {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 96px;
+  height: 38px;
+  margin-top: -19px;
+  opacity: 0;
+  border-radius: 48px;
+  transform-origin: left center;
+  box-shadow: inset 0 1px 1px #fff9;
+  background: #ff571d14;
+  border: 1px solid #ffac7b55;
+}
+nav a {
+  z-index: 1;
+}
+nav a:after {
+  content: "";
+  position: absolute;
+  height: 4px;
+  width: 4px;
+  border-radius: 50%;
+  bottom: 3px;
+  left: calc(50% - 2px);
+  background: var(--orange);
+  scale: 0;
+  transition: scale 0.24s;
+}
+nav a[aria-current]:after {
+  scale: 1;
+}
+nav a:hover:after {
+  scale: 1;
+}
+@media (max-width: 1050px) {
+  #nav {
+    position: absolute;
+  }
+  .droplet {
+    display: none;
+  }
+  .bar {
+    width: calc(100% - 86px);
+    max-width: 880px;
+    margin-left: max(14px, calc((100% - 940px) / 2));
+  }
+  .glass.bar {
+    --glass-alpha: 0.47;
+  }
+  .chip {
+    font-size: 14px;
+    padding-inline: 15px;
+  }
+  nav a:after {
+    bottom: 50%;
+    left: -15px;
+  }
+}
+@media (max-width: 760px) {
+  .bar {
+    width: calc(100% - 74px);
+    margin-left: 12px;
+  }
+  .chip {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 355px) {
+  .bar .actions .pill {
+    font-size: 11px;
+    padding: 0 8px;
+  }
+  .bar .circle {
+    width: 32px;
+  }
+}
+
+@media (min-width: 520px) and (max-width: 760px) and (max-height: 540px) {
+  #home {
+    padding-top: 86px;
+    gap: 22px;
+  }
+  h1 {
+    font-size: min(12vw, 20svh);
+    margin: 0.2em 0 0.3em -0.04em;
+  }
+  #role {
+    margin: 0;
+    font-size: 21px;
+  }
+  #degree {
+    max-width: 53%;
+    font-size: 13px;
+  }
+  #home .buttons .pill {
+    padding-inline: 13px;
+    font-size: 13px;
+  }
+  .intro .buttons {
+    gap: 6px;
+  }
+}
+@media (max-width: 519px) and (max-height: 610px) {
+  #home {
+    padding-top: 86px;
+  }
+  h1 {
+    font-size: min(21vw, 14svh);
+  }
+  #role {
+    margin-top: min(62vw, 39svh);
+  }
+}
+@media (min-width: 1051px) and (max-height: 539px) {
+  .bar {
+    width: min(84%, 1050px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .interlude span {
+    transform: none !important;
+  }
+}
+
+@media (max-width: 1050px) {
+  #contact .section-head {
+    width: 60vw;
+  }
+  #experience {
+    padding-bottom: clamp(120px, 22svh, 192px);
+  }
+}
+@media (min-width: 1051px) and (max-height: 539px) {
+  #contact {
+    grid-template-columns: 1fr;
+  }
+  #contact .section-head,
+  #contact .content {
+    grid-column: 1;
+  }
+}
+
+/* The native grip is useful during editing. Leave it out of the moving
+   surface during a fast pass through the lab. */
+#sample:is(:hover, :focus) {
+  resize: vertical;
+}
+.bar:before {
+  transition: scale 0.45s var(--ease);
+}
+header.compact .bar:before {
+  scale: 0.999 0.96;
+}
+#nav a:focus-visible {
+  outline-offset: 0;
+}
+#contact .link.pill:focus-visible {
+  outline-offset: 3px;
+}
+.philosophy strong {
+  color: color-mix(in srgb, var(--orange) 80%, var(--ink));
+}
+[data-theme="dark"] .philosophy strong {
+  color: var(--orange);
 }

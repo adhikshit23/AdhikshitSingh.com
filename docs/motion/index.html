@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Motion review · Adhikshit Singh</title>
+    <style>
+      @font-face {
+        font-family: Manrope;
+        src: url(../../fonts/manrope-latin-wght-normal.woff2);
+      }
+      @font-face {
+        font-family: Plex;
+        src: url(../../fonts/ibm-plex-mono-latin-400-normal.woff2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        color: #191918;
+        background: #faf9f6;
+        font:
+          500 16px/1.55 Manrope,
+          sans-serif;
+        margin: 0 auto;
+        width: min(93%, 1760px);
+        padding: 44px 0 90px;
+      }
+      h1,
+      h2 {
+        line-height: 1.07;
+        letter-spacing: -0.055em;
+      }
+      h1 {
+        font-size: clamp(50px, 7vw, 96px);
+        margin: 24px 0;
+      }
+      h2 {
+        font-size: clamp(28px, 3vw, 50px);
+        margin: 0 0 26px;
+      }
+      h1 span {
+        color: #ff571d;
+      }
+      section {
+        padding-top: 42px;
+        border-top: 1px solid #d8d5ce;
+        margin-top: 54px;
+      }
+      section > div {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+      figure {
+        margin: 0;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid #22180010;
+        border-radius: 14px;
+        box-shadow: 0 6px 20px #20103a09;
+      }
+      header,
+      figcaption {
+        font:
+          14px/1.4 Plex,
+          monospace;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        margin: 0 0 12px;
+      }
+      .phone > div {
+        max-width: 804px;
+        margin-inline: auto;
+      }
+      p {
+        max-width: 78ch;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+        text-decoration-color: #ff571d;
+      }
+      a:focus-visible {
+        outline: 3px solid #b93f10;
+        outline-offset: 5px;
+      }
+      a:has(img) {
+        display: block;
+      }
+      table {
+        border-collapse: collapse;
+        text-align: left;
+        font-variant-numeric: tabular-nums;
+        width: min(100%, 800px);
+      }
+      th,
+      td {
+        border-bottom: 1px solid #d8d5ce;
+        padding: 12px 14px 12px 0;
+      }
+      @media (max-width: 780px) {
+        section > div {
+          grid-template-columns: 1fr;
+        }
+        .phone > div {
+          max-width: 390px;
+        }
+        body {
+          padding-top: 24px;
+        }
+        table {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>Adhikshit Singh / Portfolio</header>
+      <h1>Motion review<span>.</span></h1>
+      <p>
+        Compare the original site at commit 180a252 with the revised branch.
+        Open an image for the full resolution or
+        <a href="../../index.html">try the animated portfolio</a>.
+        <a href="#measurements">See performance measurements</a>.
+      </p>
+
+      <section>
+        <h2>Hero</h2>
+        <div>
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="hero-before.jpg"
+              ><img
+                loading="lazy"
+                width="1366"
+                height="820"
+                alt="Hero before the motion pass"
+                src="hero-before.jpg"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>After</figcaption>
+            <a href="hero-after.jpg"
+              ><img
+                loading="lazy"
+                width="1366"
+                height="820"
+                alt="Hero after the motion pass"
+                src="hero-after.jpg"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section>
+        <h2>About and philosophy</h2>
+        <div>
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="philosophy-before.jpg"
+              ><img
+                loading="lazy"
+                width="1366"
+                height="820"
+                alt="About and philosophy before the motion pass"
+                src="philosophy-before.jpg"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>After</figcaption>
+            <a href="philosophy-after.jpg"
+              ><img
+                loading="lazy"
+                width="1366"
+                height="820"
+                alt="About and philosophy after the motion pass"
+                src="philosophy-after.jpg"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section>
+        <h2>Skills</h2>
+        <div>
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="skills-before.jpg"
+              ><img
+                loading="lazy"
+                width="1366"
+                height="820"
+                alt="Skills before the motion pass"
+                src="skills-before.jpg"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>After</figcaption>
+            <a href="skills-after.jpg"
+              ><img
+                loading="lazy"
+                width="1366"
+                height="820"
+                alt="Skills after the motion pass"
+                src="skills-after.jpg"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section>
+        <h2>ForenX</h2>
+        <div>
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="lab-before.jpg"
+              ><img
+                loading="lazy"
+                width="1366"
+                height="820"
+                alt="ForenX before the motion pass"
+                src="lab-before.jpg"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>After</figcaption>
+            <a href="lab-after.jpg"
+              ><img
+                loading="lazy"
+                width="1366"
+                height="820"
+                alt="ForenX after the motion pass"
+                src="lab-after.jpg"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section>
+        <h2>Certificates</h2>
+        <div>
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="certificates-before.jpg"
+              ><img
+                loading="lazy"
+                width="1366"
+                height="820"
+                alt="Certificates before the motion pass"
+                src="certificates-before.jpg"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>After</figcaption>
+            <a href="certificates-after.jpg"
+              ><img
+                loading="lazy"
+                width="1366"
+                height="820"
+                alt="Certificates after the motion pass"
+                src="certificates-after.jpg"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section>
+        <h2>Contact</h2>
+        <div>
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="contact-before.jpg"
+              ><img
+                loading="lazy"
+                width="1366"
+                height="820"
+                alt="Contact before the motion pass"
+                src="contact-before.jpg"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>After</figcaption>
+            <a href="contact-after.jpg"
+              ><img
+                loading="lazy"
+                width="1366"
+                height="820"
+                alt="Contact after the motion pass"
+                src="contact-after.jpg"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section class="phone">
+        <h2>Mobile hero</h2>
+        <div>
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="phone-before.jpg"
+              ><img
+                loading="lazy"
+                width="390"
+                height="844"
+                alt="Mobile hero before the motion pass"
+                src="phone-before.jpg"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>After</figcaption>
+            <a href="phone-after.jpg"
+              ><img
+                loading="lazy"
+                width="390"
+                height="844"
+                alt="Mobile hero after the motion pass"
+                src="phone-after.jpg"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section class="phone">
+        <h2>Mobile contact</h2>
+        <div>
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="closing-before.jpg"
+              ><img
+                loading="lazy"
+                width="390"
+                height="844"
+                alt="Mobile contact before the motion pass"
+                src="closing-before.jpg"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>After</figcaption>
+            <a href="closing-after.jpg"
+              ><img
+                loading="lazy"
+                width="390"
+                height="844"
+                alt="Mobile contact after the motion pass"
+                src="closing-after.jpg"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section id="measurements">
+        <h2>What changed in Chrome</h2>
+        <p>
+          On a repeat scroll from the top of the page to the bottom and back,
+          Chrome recalculated the layout 88% fewer times on desktop and 79%
+          fewer times at phone size. Both versions averaged 28.8 animation
+          frames per second in that run. We could measure less layout work, but
+          the test did not establish a higher frame rate or confirm 60 FPS.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Warm pass</th>
+              <th scope="col">Before</th>
+              <th scope="col">After</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Desktop layouts</th>
+              <td>66</td>
+              <td>8</td>
+            </tr>
+            <tr>
+              <th scope="row">Desktop layout time</th>
+              <td>12 ms</td>
+              <td>3 ms</td>
+            </tr>
+            <tr>
+              <th scope="row">Desktop script time</th>
+              <td>92 ms</td>
+              <td>89 ms</td>
+            </tr>
+            <tr>
+              <th scope="row">Desktop style recalculation</th>
+              <td>70 ms</td>
+              <td>89 ms</td>
+            </tr>
+            <tr>
+              <th scope="row">Mobile layouts</th>
+              <td>47</td>
+              <td>10</td>
+            </tr>
+            <tr>
+              <th scope="row">Mobile layout time</th>
+              <td>8 ms</td>
+              <td>2 ms</td>
+            </tr>
+            <tr>
+              <th scope="row">Mobile script time</th>
+              <td>87 ms</td>
+              <td>80 ms</td>
+            </tr>
+            <tr>
+              <th scope="row">Mobile style recalculation</th>
+              <td>54 ms</td>
+              <td>85 ms</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          The extra styling increased the time Chrome spent recalculating
+          styles. On the first desktop pass, intervals over 50.5 ms fell from
+          four to two. There was one such interval in each first mobile pass.
+          Neither version crossed that threshold on the repeat passes.
+        </p>
+        <p>
+          The portrait and five certificate previews total 92,864 bytes, down
+          from 4,637,066 bytes for the six PNGs. The certificate viewer still
+          opens the original files.
+        </p>
+        <h3>Test setup</h3>
+        <p>
+          The table uses the final paired run in Chrome 159 on Windows with
+          Intel UHD graphics, WebGL 2 enabled, at 1280 × 800 and a touch-enabled
+          390 × 844 viewport. Each version ran once to warm the page and once to
+          measure it. Times are totals from Chrome’s performance counters,
+          rounded to milliseconds. The repository includes
+          <a href="measure.cjs" download>the test script</a> and instructions in
+          the README.
+        </p>
+        <p>
+          The test set the scroll position directly 120 times over a smooth
+          round trip, once per animation frame. This measures the page’s
+          response to scroll position changes. Separate wheel and simulated
+          touch tests covered input and inertia. Even an empty tab ran at about
+          29 frames per second during most of this session. The mobile results
+          use browser emulation.
+        </p>
+        <p>
+          Across 14 viewport sizes from 320 × 568 to 2560 × 1440, the browser
+          checked 2,603 scroll positions and revisited every sixth position in
+          reverse. No sampled sculpture bounds crossed the tested text, controls
+          or navigation. On small screens, the check reserves the corner next to
+          the navigation for the docked sculpture. No tested viewport had
+          horizontal overflow.
+        </p>
+        <p>
+          The 1366 × 820 desktop and 390 × 844 phone screenshots are framed by
+          section so the same content can be compared as the layout changes.
+          <a href="../../index.html">Open the local portfolio</a> to try the
+          motion.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

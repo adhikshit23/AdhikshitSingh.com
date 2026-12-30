@@ -4,11 +4,13 @@
 
 I’m a Computer Science and Engineering undergraduate at Chitkara University. Most of my ideas start with a problem I run into or a tool I wish I had. This site brings together my background, technical skills, and what I’m learning as I explore full-stack development.
 
-[![Adhikshit Singh’s portfolio homepage with an orange 3D trefoil beside the introduction](docs/portfolio.jpg)](https://adhikshitsingh.vercel.app/)
+[![Adhikshit Singh’s portfolio homepage with the orange Trefoil sculpture](docs/motion/hero-after.jpg)](https://adhikshitsingh.vercel.app/)
 
 ## Explore the site
 
-- **Interactive 3D artwork.** Drag the sculpture or focus it and use the arrow keys to rotate it. The controls below switch between Trefoil, Ripple, and Orbit.
+- **Interactive 3D artwork.** Drag the sculpture or focus it and use the arrow keys to rotate it. The controls below switch between Trefoil, Ripple, and Orbit. Pause motion from the navigation bar.
+- **Skills.** Select a chip to see which featured projects list it. Select it again to clear the highlight.
+- **ForenX browser demo.** Edit the sample to compare its SHA-256 digest against the original. Restore the text to verify it again. This demonstration runs locally using Web Crypto on HTTPS or localhost. The screenshots show the separate Java application.
 - **Certificate gallery.** Open any of the five certificates to see the original image and verify it on Coursera. Use the left and right arrow keys to browse, then press Escape to close.
 - **Display preferences.** The site remembers the selected theme, respects reduced-motion preferences, and shows a static illustration when WebGL 2 is unavailable.
 
@@ -36,14 +38,38 @@ For a local server, run `python -m http.server 8000 --bind 127.0.0.1` and open [
 | [profile.js](profile.js) | Bio, education, skills, experience, contact links, and gallery entries |
 | [index.html](index.html) | Navigation, homepage structure, and artwork controls |
 | [site.js](site.js) | Section rendering, dialogs, keyboard controls, and theme switching |
-| [style.css](style.css) | Typography, responsive layouts, colors, and motion |
-| [sculpture.js](sculpture.js) | Three.js geometry, shaders, and animation |
+| [style.css](style.css) and [studio.css](studio.css) | Typography, responsive layouts, scene colors, and glass surfaces |
+| [motion.js](motion.js) | Scroll input, cached positions, section transitions, and typography |
+| [glass.js](glass.js) | Refraction maps, navigation indicator, and spring interactions |
+| [sculpture.js](sculpture.js) and [environment.js](environment.js) | Three.js geometry, lighting, and background shaders |
+| [forenx-demo.js](forenx-demo.js) | Browser demo, verification states, and restore control |
 
 To add a certificate, place its image in [certificates/](certificates/) and copy an entry in the `certificates` array in `profile.js`. Update the title, issuer, date, verification URL, and image path. Each entry in `projects` includes a problem, solution, and a list of screenshots with paths, captions, and alt text. To enable the résumé button, set `resume` to the PDF path or its public URL.
 
+For faster loading, `photoPreview` and each certificate’s optional `thumbnail` point to smaller WebP copies in [previews/](previews/). Update or remove the preview path when replacing the original. The certificate dialog and full-size link always use `image`.
+
+### Motion and accessibility
+
+Open the [motion review](docs/motion/index.html) locally to compare desktop and mobile screenshots and read the browser measurements.
+
+The GSAP ticker advances Lenis on desktop, updates the measured layout when needed, and renders the scene. Touch scrolling and keyboard scrolling stay native. ScrollTrigger follows the same scroll position. The sculpture uses spaces beside the text on desktop and docks beside the navigation on small screens. The renderer stops when the tab is hidden or a dialog is open.
+
+Clear glass uses generated displacement maps on supporting desktop browsers. Other browsers use highlights, borders and backdrop filtering. No external services are required to view the artwork.
+
+### Repeat the scroll benchmark
+
+Start the local server on port 8000 as described above. With Chrome and Node.js installed, run these commands in a second terminal.
+
+```sh
+npm install --no-save playwright three@0.188.0 esbuild@0.28.2
+node docs/motion/measure.cjs
+```
+
+To compare two versions, serve each on its own port and pass the two local URLs as arguments, with the baseline first. The [benchmark](docs/motion/measure.cjs) measures one initial and one repeat scroll in Chrome at desktop and phone sizes. It prints the blank tab’s frame rate for context. A low value there can limit what this test tells you about 60 FPS playback. Try the wheel, trackpad and touch interactions separately since the test sets scroll positions directly.
+
 ### Rebuild the artwork
 
-Only changes to `sculpture.js` require a build. With Node.js installed, run the following from the repository root.
+Rebuild after changing `sculpture.js` or `environment.js`. With Node.js installed, run the following from the repository root.
 
 ```sh
 npm install --no-save three@0.188.0 esbuild@0.28.2
@@ -54,4 +80,4 @@ Commit both the source and the generated `sculpture.min.js`. Vercel deploys the 
 
 ## Credits
 
-[Three.js](three-LICENSE.txt) powers the artwork. [Manrope](fonts/Manrope-LICENSE.txt) and [IBM Plex Mono](fonts/Plex-LICENSE.txt) are served locally.
+[Three.js](three-LICENSE.txt) powers the artwork. [GSAP](vendor/gsap.min.js), [ScrollTrigger](vendor/ScrollTrigger.min.js), [Lenis 1.3.32](vendor/lenis-LICENSE.txt), [Manrope](fonts/Manrope-LICENSE.txt) and [IBM Plex Mono](fonts/Plex-LICENSE.txt) are served locally.
