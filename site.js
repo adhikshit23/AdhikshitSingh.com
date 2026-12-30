@@ -157,12 +157,23 @@ function openDetail(type, index) {
     count = p[type].length;
   show(
     c.title,
-    (image(c.image, c.title) || (type === "projects" ? drawing(index) : "")) +
+    (type === "certificates" && c.image
+      ? `<a class="credential" href="${esc(c.image)}" target="_blank" rel="noopener" aria-label="Open full-size certificate in a new tab">${image(c.image, c.title)}</a>`
+      : image(c.image, c.title) ||
+        (type === "projects" ? drawing(index) : "")) +
       (type === "projects"
         ? `${tags(c.tech)}<p>${esc(c.description)}</p>${field("My role", c.role)}${field("Result", c.result)}${link("GitHub", c.github)}${link("Live demo", c.demo)}`
         : field("Issued by", c.issuer) +
           field("Date", c.date) +
-          link("Verification", c.url)) +
+          link(
+            c.url?.includes("coursera.org/")
+              ? "Verify on Coursera"
+              : "Verification",
+            c.url,
+          ) +
+          (c.image
+            ? `<a class="link" href="${esc(c.image)}" target="_blank" rel="noopener">Full image ${icon("arrow")}</a>`
+            : "")) +
       (count > 1
         ? `<div class="pager"><button class="circle" aria-label="Previous item">${icon("left")}</button><span class="mono" aria-live="polite">${index + 1} / ${count}</span><button class="circle" aria-label="Next item">${icon("right")}</button></div>`
         : ""),
