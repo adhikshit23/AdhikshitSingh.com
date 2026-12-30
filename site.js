@@ -122,26 +122,66 @@ else
     show("Résumé", "<p>[Résumé PDF has not been added yet.]</p>");
   };
 
-// Original wire drawings mark empty media slots without suggesting real work.
-function drawing(n) {
-  const lines = Array.from({ length: 44 }, (_, i) =>
-    n % 2
-      ? `<rect x="-93" y="-93" width="186" height="186" rx="32" transform="translate(${(i - 21) * 4} 0) rotate(${i * 2.6})"/>`
-      : `<ellipse rx="154" ry="65" transform="rotate(${i * 4.1})"/>`,
-  ).join("");
-  return `<span class="cover poster p${n % 2}"><svg viewBox="-250 -160 500 320" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><g>${lines}</g></svg><span class="mono">[Screenshot 0${n + 1}]</span></span>`;
+// The inline gallery and enlarged view share the same screenshot list.
+function gallery(project, expanded = false) {
+  return `<div class="gallery" aria-label="${esc(project.title)} screenshots" role="group">
+    ${expanded ? '<a class="screen" target="_blank" rel="noopener" aria-label="Open original screenshot in a new tab"></a>' : '<button class="screen" aria-label="Enlarge screenshot" aria-haspopup="dialog"></button>'}
+    <div class="shot-controls">
+      <button class="circle" aria-label="Previous screenshot">${icon("left")}</button>
+      <span aria-live="polite"></span>
+      <button class="circle" aria-label="Next screenshot">${icon("right")}</button>
+    </div></div>`;
 }
+function bindGallery(container, project, index = 0, expanded = false) {
+  const shots = project.screenshots,
+    screen = container.querySelector(".screen");
+  function update(step) {
+    index = (index + step + shots.length) % shots.length;
+    const shot = shots[index];
+    screen.innerHTML = image(shot.src, shot.alt);
+    if (expanded) screen.href = shot.src;
+    container.querySelector("[aria-live]").textContent =
+      `${index + 1} / ${shots.length} · ${shot.label}`;
+  }
+  container
+    .querySelectorAll(".circle")
+    .forEach((btn, i) => (btn.onclick = () => update(i ? 1 : -1)));
+  const keys = expanded ? modal : container;
+  keys.onkeydown = (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      update(e.key === "ArrowLeft" ? -1 : 1);
+    }
+  };
+  if (!expanded)
+    screen.onclick = () => {
+      show(project.title, gallery(project, true));
+      bindGallery($("#detail .gallery"), project, index, true);
+    };
+  update(0);
+}
+function showcase(project) {
+  return `<article class="showcase">
+    ${gallery(project)}
+    <div><h3>${esc(project.title)}</h3>
+    ${tags(project.tech)}
+    ${field("The problem", project.problem)}
+    ${field("Our solution", project.solution)}
+    <small>${esc(project.note)}</small>
+    <div class="buttons">${link("Live demo", project.demo)}${link("GitHub", project.github)}</div>
+    </div></article>`;
+}
+
 function cards(type) {
-  const project = type === "projects";
   return (
     '<div class="cards">' +
     p[type]
       .map(
         (c, n) => `
     <button class="card" data-type="${type}" data-index="${n}" aria-haspopup="dialog">
-      ${c.image ? `<span class="cover">${image(c.image, c.title + " preview")}</span>` : project ? drawing(n) : `<span class="seal">${icon("award")}</span>`}
+      ${c.image ? `<span class="cover">${image(c.image, c.title + " preview")}</span>` : `<span class="seal">${icon("award")}</span>`}
       <span class="card-title">${esc(c.title)}<i>${icon("arrow")}</i></span>
-      ${project ? tags(c.tech) : `<small>${esc(c.issuer)} · ${esc(c.date)}</small>`}
+      <small>${esc(c.issuer)} · ${esc(c.date)}</small>
     </button>`,
       )
       .join("") +
@@ -159,21 +199,18 @@ function openDetail(type, index) {
     c.title,
     (type === "certificates" && c.image
       ? `<a class="credential" href="${esc(c.image)}" target="_blank" rel="noopener" aria-label="Open full-size certificate in a new tab">${image(c.image, c.title)}</a>`
-      : image(c.image, c.title) ||
-        (type === "projects" ? drawing(index) : "")) +
-      (type === "projects"
-        ? `${tags(c.tech)}<p>${esc(c.description)}</p>${field("My role", c.role)}${field("Result", c.result)}${link("GitHub", c.github)}${link("Live demo", c.demo)}`
-        : field("Issued by", c.issuer) +
-          field("Date", c.date) +
-          link(
-            c.url?.includes("coursera.org/")
-              ? "Verify on Coursera"
-              : "Verification",
-            c.url,
-          ) +
-          (c.image
-            ? `<a class="link" href="${esc(c.image)}" target="_blank" rel="noopener">Full image ${icon("arrow")}</a>`
-            : "")) +
+      : "") +
+      (field("Issued by", c.issuer) +
+        field("Date", c.date) +
+        link(
+          c.url?.includes("coursera.org/")
+            ? "Verify on Coursera"
+            : "Verification",
+          c.url,
+        ) +
+        (c.image
+          ? `<a class="link" href="${esc(c.image)}" target="_blank" rel="noopener">Full image ${icon("arrow")}</a>`
+          : "")) +
       (count > 1
         ? `<div class="pager"><button class="circle" aria-label="Previous item">${icon("left")}</button><span class="mono" aria-live="polite">${index + 1} / ${count}</span><button class="circle" aria-label="Next item">${icon("right")}</button></div>`
         : ""),
@@ -235,7 +272,7 @@ const sections = [
       )
       .join(""),
   ],
-  ["projects", "Projects", cards("projects")],
+  ["projects", "Projects", p.projects.map(showcase).join("")],
   ["certificates", "Certificates", cards("certificates")],
   [
     "experience",
@@ -282,6 +319,9 @@ $("#about > div").insertAdjacentHTML(
   "beforeend",
   `<figure class="portrait"><div class="photo">${image(p.photo, p.name) || '<span class="mono">[Your photo]</span>'}</div><figcaption>${esc(p.location)}</figcaption></figure>`,
 );
+document
+  .querySelectorAll("#projects .gallery")
+  .forEach((el, i) => bindGallery(el, p.projects[i]));
 // Reveal once and mark the section nearest the reading position.
 const reveal = new IntersectionObserver((entries) =>
   entries.forEach(({ target, isIntersecting }) => {

@@ -42,24 +42,37 @@ const profile = {
   // Copy a whole object inside the array for each new project.
   projects: [
     {
-      title: "[Project title]",
-      description: "[Describe the problem and your solution.]",
-      tech: ["[Technology]"],
-      role: "[Your contribution]",
-      result: "[Outcome or lesson]",
-      github: "",
-      demo: "",
-      image: "",
-    },
-    {
-      title: "[Project title]",
-      description: "[Describe the problem and your solution.]",
-      tech: ["[Technology]"],
-      role: "[Your contribution]",
-      result: "[Outcome or lesson]",
-      github: "",
-      demo: "",
-      image: "",
+      title: "ConsoleVault",
+      problem:
+        "Buying a console is expensive if you only want to play for a few hours. Students who already own one may have gear sitting idle and no easy way to offer it to other players.",
+      solution:
+        "We built a marketplace where students can browse games and hardware, sell used gear, or rent a console by the hour. Owners set a rate, deposit, and pickup options. Players can compare listings and request a rental.",
+      note: "This is a student demo. Checkout, delivery, and rental bookings are simulated.",
+      tech: ["React", "Redux Toolkit", "Node.js", "MySQL", "Vite"],
+      github: "https://github.com/adhikshit23/Console-Vault",
+      demo: "https://consolevault.vercel.app/",
+      screenshots: [
+        {
+          src: "consolevault/store.jpg",
+          label: "Storefront",
+          alt: "ConsoleVault storefront featuring a PlayStation 5 and a shelf of games priced in rupees",
+        },
+        {
+          src: "consolevault/product.jpg",
+          label: "Product details",
+          alt: "PlayStation 5 specifications, stock status, price, and cart controls",
+        },
+        {
+          src: "consolevault/sell.jpg",
+          label: "Selling used gear",
+          alt: "Resale form with condition, asking price, photo uploads, and a price guide",
+        },
+        {
+          src: "consolevault/rentals.jpg",
+          label: "Console rentals",
+          alt: "Console listing form with hourly rate, minimum hours, deposit, and handover options",
+        },
+      ],
     },
   ],
   certificates: [

@@ -12,7 +12,9 @@ I’m a Computer Science and Engineering undergraduate at Chitkara University. M
 - **Certificate gallery.** Open any of the five certificates to see the original image and verify it on Coursera. Use the left and right arrow keys to browse, then press Escape to close.
 - **Display preferences.** The site remembers the selected theme, respects reduced-motion preferences, and shows a static illustration when WebGL 2 is unavailable.
 
-The project cards and résumé are still placeholders.
+## Featured project
+
+[ConsoleVault](https://adhikshitsingh.vercel.app/#projects) is a student marketplace for gaming gear and hourly console rentals. The portfolio includes four screenshots, the problem we set out to solve, and links to the [demo](https://consolevault.vercel.app/) and [source](https://github.com/adhikshit23/Console-Vault). Checkout and bookings are simulated.
 
 ## Run locally
 
@@ -35,7 +37,7 @@ For a local server, run `python -m http.server 8000 --bind 127.0.0.1` and open [
 | [style.css](style.css) | Typography, responsive layouts, colors, and motion |
 | [sculpture.js](sculpture.js) | Three.js geometry, shaders, and animation |
 
-To add a certificate, place its image in [certificates/](certificates/) and copy an entry in the `certificates` array in `profile.js`. Update the title, issuer, date, verification URL, and image path. Project cards follow the same pattern in `projects`. To enable the résumé button, set `resume` to the PDF path or its public URL.
+To add a certificate, place its image in [certificates/](certificates/) and copy an entry in the `certificates` array in `profile.js`. Update the title, issuer, date, verification URL, and image path. Each entry in `projects` includes a problem, solution, and a list of screenshots with paths, captions, and alt text. To enable the résumé button, set `resume` to the PDF path or its public URL.
 
 ### Rebuild the artwork
 

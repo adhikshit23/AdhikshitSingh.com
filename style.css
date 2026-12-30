@@ -922,16 +922,6 @@ h1 em {
 #projects {
   grid-template-columns: 1fr;
 }
-#projects .cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(20px, 3vw, 60px);
-}
-#projects .card {
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
 .card-title i {
   border: 1px solid var(--line);
   border-radius: 50%;
@@ -941,38 +931,6 @@ h1 em {
   background: var(--orange);
   color: #171717;
   transform: rotate(45deg);
-}
-.poster {
-  position: relative;
-  isolation: isolate;
-}
-.poster svg {
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  transition: transform 1.3s var(--ease);
-  transform: scale(0.88);
-}
-.poster.p0 {
-  background: #20201e;
-  color: #ff763b;
-}
-.poster.p1 {
-  background: #ff6729;
-  color: #241d1a;
-}
-.poster .mono {
-  position: absolute;
-  bottom: 14px;
-  left: 14px;
-  font-size: 10px;
-  background: var(--bg);
-  color: var(--ink);
-  padding: 5px 10px;
-  border-radius: 22px;
-}
-.card:is(:hover, :focus-visible) .poster svg {
-  transform: scale(1.18) rotate(46deg);
 }
 .cover img {
   transition: transform 1s var(--ease);
@@ -1012,16 +970,11 @@ h1 em {
   border-top: 1px solid var(--line);
   padding-top: 16px;
 }
-dialog .poster {
-  margin-bottom: 24px;
-}
+
 .link:hover svg {
   transform: translate(3px, -3px);
 }
 @media (max-width: 760px) {
-  #projects .cards {
-    grid-template-columns: 1fr;
-  }
   .scroll {
     font-size: 0;
   }
@@ -1055,23 +1008,6 @@ dialog .poster {
 /* Animate artwork with scroll progress, leaving text and links stationary. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    #projects .poster g {
-      transform-origin: center;
-      animation: turn linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
-    }
-    #projects .p1 g {
-      animation-direction: reverse;
-    }
-    @keyframes turn {
-      from {
-        rotate: -28deg;
-      }
-      to {
-        rotate: 28deg;
-      }
-    }
     #home:not(.paused) canvas {
       animation:
         arrive 1.45s var(--ease) backwards,
@@ -1314,5 +1250,95 @@ dialog:has(.credential) {
   }
   #certificates .card-title {
     min-height: 44px;
+  }
+}
+
+/* Project case study and screenshot viewer */
+.showcase {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: clamp(26px, 4vw, 64px);
+  align-items: start;
+}
+.showcase > * {
+  min-width: 0;
+}
+.showcase h3 {
+  font-size: clamp(30px, 3vw, 46px);
+  line-height: 1.1;
+}
+.showcase .tags {
+  margin: 18px 0 24px;
+  gap: 6px;
+}
+.showcase .tags span {
+  font-size: 13px;
+  padding: 4px 11px;
+}
+.showcase small {
+  display: block;
+  line-height: 1.5;
+}
+.showcase .buttons {
+  flex-wrap: wrap;
+}
+.screen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1440/940;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--tile);
+  cursor: zoom-in;
+  border: 1px solid var(--line);
+}
+.screen img {
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.5s var(--ease);
+}
+button.screen:hover img {
+  transform: scale(1.025);
+}
+.shot-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 15px;
+  text-align: center;
+  font-size: 14px;
+}
+.shot-controls button {
+  flex: none;
+}
+dialog:has(.gallery) {
+  width: min(96%, 1120px, 94vh);
+}
+dialog .screen img {
+  margin: 0;
+}
+@media (min-width: 961px) {
+  .showcase .gallery {
+    position: sticky;
+    top: calc(var(--bar) + 24px);
+  }
+}
+@media (max-width: 960px) {
+  .showcase {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  dialog:has(.gallery) {
+    width: 96%;
+  }
+  .shot-controls {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .screen img {
+    animation: rise 0.4s var(--ease);
   }
 }
