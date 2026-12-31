@@ -70,13 +70,24 @@ export function createEnvironment(clock, simple) {
        float lab=soft((uv.y-zones.y+.15+edge)/.29);
        float studio=soft((uv.y-zones.x+.068+edge)/.126)*soft((zones.z-uv.y+.068-edge)/.126);
        vec3 game=vec3(.072,.05,.12)+vec3(.065,.032,.108)*silk+vec3(.067,.02,.07)*light*field;
-       vec3 cold=vec3(.028,.055,.104)+vec3(.07,.125,.19)*field*(.34+silk);
-       float sweep=halo(uv.y-.5-.52*sin(clock*.55),240.);
-       cold+=vec3(.047,.127,.19)*sweep*field;
-       vec2 grid=abs(fract(p*19.)-.5);
-       cold+=vec3(.014,.03,.04)*smoothstep(.475,.5,max(grid.x,grid.y))*(.4+sweep);
-       cold+=vec3(.26,.044,.01)*alertness*field*halo(p.y,7.);
-       col=mix(col,mix(game,cold,lab),studio);
+       // Shade the two project washes here instead of rasterizing two
+       // document-sized gradient masks on top of every frame.
+       if(studio>0.){
+         game=mix(game,vec3(.141,.078,.259),.16*(1.-uv.x));
+         if(lab>0.){
+           vec3 cold=vec3(.028,.055,.104)+vec3(.07,.125,.19)*field*(.34+silk);
+           float sweep=halo(uv.y-.5-.52*sin(clock*.55),240.);
+           cold+=vec3(.047,.127,.19)*sweep*field;
+           vec2 grid=abs(fract(p*19.)-.5);
+           cold+=vec3(.014,.03,.04)*smoothstep(.475,.5,max(grid.x,grid.y))*(.4+sweep);
+           cold+=vec3(.26,.044,.01)*alertness*field*halo(p.y,7.);
+           cold=mix(cold,vec3(.027,.063,.122),.25*(1.-uv.x));
+           // Keep small text readable where the scan and alert overlap.
+           cold=min(cold,vec3(.37,.34,.54));
+           game=mix(game,cold,lab);
+         }
+         col=mix(col,game,studio);
+       }
        vec2 local=(uv-anchor.xy)*vec2(aspect,1.)/max(.01,anchor.z);
        float shade=halo(local.x,24.)*halo(local.y-.45,1080.);
        col*=1.-.16*shade;

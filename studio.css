@@ -31,6 +31,11 @@ body {
 #environment.ready {
   opacity: 1;
 }
+/* Deep links can start inside the dark case studies. Swap their fallback
+   for the rendered scene in one frame to keep the text readable. */
+.away #environment {
+  transition: none;
+}
 body:not(.no-gl) :is(#play, #prev, #next)[hidden] {
   display: flex !important;
   visibility: hidden;
@@ -88,6 +93,7 @@ header {
   right: 4%;
   bottom: 0;
   transform: scaleX(0);
+  will-change: transform;
 }
 nav {
   gap: clamp(18px, 2vw, 32px);
@@ -254,6 +260,16 @@ h1:has(#name:empty) {
   opacity: 1;
   background: radial-gradient(ellipse at 92% 50%, #ff784755, transparent 62%);
 }
+/* The static artwork already draws above the copy. Let the dark project
+   background run under it instead of cutting a white corner out of the page. */
+.no-gl #sections {
+  clip-path: none !important;
+}
+@media (max-width: 1050px), (max-height: 539px) {
+  .no-gl.away #shape {
+    backdrop-filter: blur(6px);
+  }
+}
 body:has(dialog[open]) header {
   pointer-events: none;
 }
@@ -272,18 +288,18 @@ body:has(dialog[open]) header {
 .content > .lab#forenx {
   color-scheme: dark;
   --ink: #faf9f6;
-  --sub: #c1cad9;
+  --sub: #d5deeb;
   --line: #ffffff30;
   --pane: 19 29 45;
   --edge: 182 215 255;
   color: var(--ink);
   margin-top: 90px;
 }
-#forenx:before {
+body:not(:has(#environment.ready)) #forenx:before {
   content: "";
   position: absolute;
   inset: -60px calc(50% - 50vw);
-  background: linear-gradient(90deg, #07101f40, transparent);
+  background: #091222;
   mask: linear-gradient(
     transparent,
     black 120px calc(100% - 120px),
@@ -294,9 +310,6 @@ body:has(dialog[open]) header {
 }
 body {
   overflow-x: clip;
-}
-body:not(:has(#environment.ready)) #forenx:before {
-  background: #091222;
 }
 .experiment {
   display: grid;
@@ -363,6 +376,8 @@ body:not(:has(#environment.ready)) #forenx:before {
   border-radius: 26px;
   min-width: 0;
   --glass-alpha: 0.36;
+  /* Keep the controls on one composited surface during their short entrance. */
+  will-change: transform;
   border-color: #afcafa46;
   box-shadow:
     0 22px 80px #0003,
@@ -792,8 +807,10 @@ html:has(.paused) {
 }
 #skills .row {
   gap: 16px;
-  position: relative;
   padding-bottom: 35px;
+}
+#skills .row:has(.matches:not(:empty)) {
+  padding-bottom: 0;
 }
 #skills .row + .row {
   margin-top: 17px;
@@ -802,14 +819,23 @@ html:has(.paused) {
 #skills .tags {
   gap: 12px;
 }
-.matches {
+.matches:not(:empty) {
+  /* Use the reserved space on wide screens, growing in flow when links wrap. */
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: -8px;
+  min-height: 27px;
   font-size: 14px;
-  position: absolute;
-  bottom: 0;
-  left: 0;
 }
 .matches a {
-  margin-left: 0.4em;
+  gap: 4px;
+  margin: 0;
+}
+#skills .matches svg {
+  width: 16px;
+  height: 16px;
 }
 .tags span.matched {
   border-color: var(--orange);
@@ -870,20 +896,17 @@ html:has(.paused) {
   isolation: isolate;
   padding: clamp(100px, 13vh, 150px) 0 0;
 }
-#projects:before {
+body:not(:has(#environment.ready)) #projects:before {
   content: "";
   position: absolute;
   inset: -56px calc(50% - 50vw);
   z-index: -1;
-  background: linear-gradient(110deg, #24144233, transparent 55%);
+  background: #1a1525;
   mask: linear-gradient(
     transparent,
     black 120px calc(100% - 120px),
     transparent
   );
-}
-body:not(:has(#environment.ready)) #projects:before {
-  background: #1a1525;
 }
 #projects .circle:focus-visible,
 #projects .link:focus-visible {
@@ -1149,8 +1172,11 @@ dialog.glass {
         transparent
       );
   }
+  /* The two panels already sit on a soft gradient. Preserve the lit rim
+     without resampling the full moving scene behind both demos. */
   .glass.chip,
-  .glass.card {
+  .glass.card,
+  .glass.demo-panel {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -1203,7 +1229,7 @@ dialog.glass {
 }
 .glass.pill:hover,
 .controls .circle:hover {
-  color: var(--ink);
+  color: #191918;
   border-color: rgb(var(--edge) / 0.75);
 }
 .glass.pill,
@@ -1366,20 +1392,41 @@ nav a:hover:after {
     gap: 6px;
   }
 }
-@media (max-width: 519px) and (max-height: 610px) {
+/* Give the artwork the remaining height between the name and the role
+   when a width-based spacer would push the hero actions off screen. */
+@media (max-width: 760px) and (min-height: 541px) and (min-aspect-ratio: 1/2),
+  (max-width: 519px) and (max-height: 540px) {
   #home {
-    padding-top: 86px;
+    padding: clamp(86px, 13svh, 108px) 0 16px;
+    gap: clamp(16px, 3svh, 30px);
+  }
+  #home .intro {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
   }
   h1 {
-    font-size: min(21vw, 14svh);
+    font-size: min(21vw, 11.8svh);
+    margin-bottom: min(34vw, 21svh);
   }
   #role {
-    margin-top: min(62vw, 39svh);
+    margin-top: auto;
+  }
+  #home .buttons {
+    margin-top: 18px;
   }
 }
 @media (min-width: 1051px) and (max-height: 539px) {
   .bar {
     width: min(84%, 1050px);
+  }
+}
+@media (max-width: 519px) and (max-height: 620px) {
+  .drag {
+    width: 42px;
+    height: 42px;
+    left: -10px;
+    font-size: 7px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1406,9 +1453,9 @@ nav a:hover:after {
   }
 }
 
-/* The native grip is useful during editing. Leave it out of the moving
-   surface during a fast pass through the lab. */
-#sample:is(:hover, :focus) {
+/* Only attach the native resize grip while editing. Toggling it when the
+   pointer simply passes over the editor forces a new raster on scroll. */
+#sample:focus {
   resize: vertical;
 }
 .bar:before {

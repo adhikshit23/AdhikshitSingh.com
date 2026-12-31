@@ -281,6 +281,13 @@ img {
   width: 100%;
   display: block;
 }
+/* These images fill frames with a preallocated aspect ratio. Their natural
+   size must not force another layout as they finish decoding during a scroll. */
+.photo img,
+.cover img,
+.screen img {
+  contain: size;
+}
 .photo img,
 .cover img {
   height: 100%;

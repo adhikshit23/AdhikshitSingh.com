@@ -58,6 +58,10 @@ function menu(open) {
   $("#menu").setAttribute("aria-expanded", open);
   $("#menu").innerHTML = icon(open ? "close" : "menu");
 }
+const compactMenu = matchMedia("(max-width: 1050px)");
+compactMenu.addEventListener("change", () => {
+  if ($("#nav").classList.contains("open")) menu(false);
+});
 $("#menu").onclick = (event) => {
   event.stopPropagation();
   const open = !$("#nav").classList.contains("open");
@@ -66,6 +70,11 @@ $("#menu").onclick = (event) => {
 };
 document.addEventListener("click", (e) => {
   if ($("#nav").classList.contains("open")) menu(false);
+});
+// Once keyboard focus leaves the menu, don't leave it over the page.
+document.addEventListener("focusin", (e) => {
+  if ($("#nav").classList.contains("open") && !e.target.closest("#nav, #menu"))
+    menu(false);
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && $("#nav").classList.contains("open")) {
@@ -88,9 +97,10 @@ const link = (name, url) =>
   url
     ? `<a class="link" href="${esc(url)}">${esc(name)} ${icon("arrow")}</a>`
     : `<small>[${esc(name)} link pending]</small> `;
-const image = (src, alt) =>
+// Defer offscreen previews, but request a visitor's selection immediately.
+const image = (src, alt, eager = false) =>
   src
-    ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">`
+    ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="${eager ? "eager" : "lazy"}" decoding="async">`
     : "";
 const row = (a, b) => `<div class="row"><h3>${a}</h3>${b}</div>`;
 const field = (name, text) => `<strong>${name}</strong><p>${esc(text)}</p>`;
@@ -109,8 +119,10 @@ $("#degree").textContent = p.education[0].degree + " Undergraduate";
 $("#credit").textContent = "© " + p.name;
 document.title = p.name + " — Portfolio";
 const modal = $("dialog");
+let dialogTrigger;
 function show(title, html, source = document.activeElement) {
   const opening = !modal.open;
+  if (opening) dialogTrigger = source;
   const from = opening && source?.getBoundingClientRect();
   $("#detail").innerHTML = `<h2 id="heading">${esc(title)}</h2>${html}`;
   modal.showModal();
@@ -170,7 +182,7 @@ function bindGallery(container, project, index = 0, expanded = false) {
   function update(step) {
     index = (index + step + shots.length) % shots.length;
     const shot = shots[index];
-    screen.innerHTML = image(shot.src, shot.alt);
+    screen.innerHTML = image(shot.src, shot.alt, expanded || step !== 0);
     if (expanded) screen.href = shot.src;
     container.querySelector("[aria-live]").textContent =
       `${index + 1} / ${shots.length} · ${shot.label}`;
@@ -302,7 +314,7 @@ function openDetail(type, index, source) {
   show(
     c.title,
     (type === "certificates" && c.image
-      ? `<a class="credential" href="${esc(c.image)}" target="_blank" rel="noopener" aria-label="Open full-size certificate in a new tab">${image(c.image, c.title)}</a>`
+      ? `<a class="credential" href="${esc(c.image)}" target="_blank" rel="noopener" aria-label="Open full-size certificate in a new tab">${image(c.image, c.title, true)}</a>`
       : "") +
       (field("Issued by", c.issuer) +
         field("Date", c.date) +
@@ -344,7 +356,13 @@ function openDetail(type, index, source) {
     };
   }
 }
-modal.onclose = () => (modal.onkeydown = null);
+modal.onclose = () => {
+  modal.onkeydown = null;
+  // Some browsers don't focus a clicked button before opening a dialog.
+  // Always return to the original trigger, including after paging through it.
+  if (dialogTrigger?.isConnected) dialogTrigger.focus({ preventScroll: true });
+  dialogTrigger = null;
+};
 // Keep the quote in reading order. Its text remains selectable without motion.
 const words = (line) =>
   line

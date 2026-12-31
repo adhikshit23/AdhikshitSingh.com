@@ -70,6 +70,8 @@ node docs/motion/measure.cjs
 
 To compare two versions, serve each on its own port and pass the two local URLs as arguments, with the baseline first. The [benchmark](docs/motion/measure.cjs) measures one initial and one repeat scroll in Chrome at desktop and phone sizes. It prints the blank tab’s frame rate for context. A low value there can limit what this test tells you about 60 FPS playback. Try the wheel, trackpad and touch interactions separately since the test sets scroll positions directly.
 
+Run `node docs/motion/projects.cjs` to check wheel scrolling through both projects. This [focused test](docs/motion/projects.cjs) accepts the same local URLs and opens each build in a fresh Chrome session. It scrolls down and back over the demos, then the galleries, then the demos again. It checks that the page reaches the end of Projects and returns to its starting position. The timing columns describe intervals between animation callbacks during movement. Compare runs on the same display under similar load.
+
 ### Rebuild the artwork
 
 Rebuild after changing `sculpture.js` or `environment.js`. With Node.js installed, run the following from the repository root.

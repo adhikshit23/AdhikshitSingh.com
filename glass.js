@@ -193,13 +193,8 @@ function createGlass() {
     });
   }
   for (const el of document.querySelectorAll(controls)) {
-    listen(el, "pointerenter", (e) => {
-      if (!enabled || !fine.matches || e.pointerType !== "mouse" || drag)
-        return;
-      const obj = acquire(el);
-      obj.over = true;
-      aim(obj, e);
-    });
+    // Scrolling a card under a stationary cursor also fires pointerenter.
+    // Follow actual movement only, so a passing panel doesn't start a spring.
     listen(el, "pointerleave", () => {
       if (el !== drag?.obj.el) release(active.get(el));
     });
@@ -319,10 +314,14 @@ function createGlass() {
       obj[v] = 0;
     }
   }
-  function frame(dt) {
+  function frame(dt, scrolling) {
     const smooth = 1 - Math.exp(-19 * dt);
     for (const obj of active.values()) {
       const { el } = obj;
+      if (scrolling && !obj.fixed && !obj.down && !drag) {
+        reset(obj);
+        continue;
+      }
       const lift = Number(obj.card && obj.over);
       if (
         obj.still &&

@@ -95,7 +95,7 @@ const journey = (() => {
     const left = Math.max(name.right + 10, hero.left + hero.width * 0.518);
     const room = role.top - nameBlock.bottom;
     const size = phone
-      ? Math.min(0.65 * w, room - 2)
+      ? Math.max(1, Math.min(0.65 * w, room - 12))
       : Math.min(right - left, Math.max(150, h - 198), hero.width * 0.55);
     const start = {
       x: phone ? hero.left + hero.width * 0.64 : (left + right) / 2,
@@ -276,9 +276,10 @@ const journey = (() => {
       // to its right for the sculpture when it is docked on a phone.
       const cutoff = Math.max(0, y - layout.hero.bottom + dock.y + 31);
       const edge = dock.x - layout.main.left - 25;
-      sectionsEl.style.clipPath = cutoff
-        ? `polygon(-50vw 0,${edge}px 0,${edge}px ${cutoff}px,150vw ${cutoff}px,150vw 110%,-50vw 110%)`
-        : "";
+      sectionsEl.style.clipPath =
+        cutoff && !document.body.classList.contains("no-gl")
+          ? `polygon(-50vw 0,${edge}px 0,${edge}px ${cutoff}px,150vw ${cutoff}px,150vw 110%,-50vw 110%)`
+          : "";
     } else {
       if (sectionsEl.style.clipPath) sectionsEl.style.clipPath = "";
       // Cross between the hero controls and the About heading, then travel
@@ -489,9 +490,19 @@ const journey = (() => {
         lerp: 0.157,
         smoothWheel: true,
         syncTouch: false,
-        prevent: (el) =>
-          modal.open ||
-          (el.id === "sample" && el.scrollHeight > el.clientHeight),
+        prevent: () => modal.open,
+        // A long edit can overflow the sample. Give the editor the wheel
+        // only while it can move in that direction. At its limits resume
+        // the same smooth page scroll as on the rest of the panel.
+        virtualScroll: ({ event, deltaY }) => {
+          const el = event.target;
+          if (event.type !== "wheel" || el.id !== "sample" || !deltaY)
+            return true;
+          const remaining = el.scrollHeight - el.clientHeight - el.scrollTop;
+          const inside = deltaY < 0 ? el.scrollTop > 0 : remaining > 0.5;
+          if (inside) cancelInertia();
+          return !inside;
+        },
       });
       lenis.on("scroll", ScrollTrigger.update);
     }
@@ -525,11 +536,17 @@ const journey = (() => {
     // wheel frames. Start each anchor from the actual viewport position.
     lenis.reset();
     if (location.hash !== link.hash) history.pushState(null, "", link.hash);
-    target.setAttribute("tabindex", "-1");
+    const needsFocus = !target.hasAttribute("tabindex");
+    if (needsFocus) target.setAttribute("tabindex", "-1");
     target.focus({ preventScroll: true });
-    target.addEventListener("blur", () => target.removeAttribute("tabindex"), {
-      once: true,
-    });
+    if (needsFocus)
+      target.addEventListener(
+        "blur",
+        () => target.removeAttribute("tabindex"),
+        {
+          once: true,
+        },
+      );
     lenis.scrollTo(target, {
       duration: 0.78,
       lerp: 0,
@@ -561,10 +578,10 @@ const journey = (() => {
         )) {
           gsap.fromTo(
             panel,
-            { y: 22, scale: 0.984 },
+            { y: 22 },
             {
               y: 0,
-              scale: 1,
+              force3D: true,
               ease: "none",
               scrollTrigger: {
                 trigger: panel.closest(".experiment"),
@@ -613,7 +630,7 @@ const journey = (() => {
       previous = y;
     }
     weights();
-    glass.frame(dt);
+    glass.frame(dt, changed);
     state.render?.(dt, changed);
   }
   mode();
