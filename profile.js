@@ -139,6 +139,56 @@ const profile = {
         },
       ],
     },
+    {
+      title: "OmenX",
+      category: "In-game hardware controls",
+      headline: "How fast should the fans spin?",
+      intro: "Adjust the custom fan minimum. In this sample, cooling demand calls for 4,200 RPM on the CPU fan. See which setting takes priority.",
+      localNote: "This browser simulation uses sample readings. It can’t read sensors or change fan speeds.",
+      control: "cooling",
+      problem: "Checking temperatures or switching power modes during a game can mean leaving the game window just when you need to stay focused.",
+      solution: "I built a Windows dashboard with two overlays. A click-through view keeps temperatures, usage and fan speeds visible. A shortcut opens quick controls for changing the power mode or adjusting cooling without leaving the game.",
+      note: "The current build supports one validated HP OMEN configuration. Both overlay previews use simulated readings.",
+      tech: ["C#", ".NET Framework", "WMI", "NVML", "NVAPI"],
+      github: "https://github.com/adhikshit23/OmenX",
+      screenshots: [
+        {
+          src: "omenx/quick-controls.png",
+          label: "Quick controls",
+          alt: "OmenX overlay with Performance mode, custom fan settings and live hardware readings",
+        },
+        {
+          src: "omenx/stats.png",
+          label: "Stats overlay",
+          alt: "Compact OmenX overlay showing CPU, GPU and memory usage, temperatures and fan speeds",
+        },
+      ],
+    },
+    {
+      title: "VoltGuard",
+      category: "Battery management",
+      headline: "What happens at 79%?",
+      intro: "Slide the battery level up to 80%, then back to 79%. Now try 78%. The gap between the thresholds keeps charging from switching on and off with every small fluctuation.",
+      localNote: "This browser simulation assumes the laptop is plugged in. It doesn’t access your battery.",
+      control: "charging",
+      problem: "Leaving a laptop plugged in for work or gaming can keep the battery at full charge for hours. Manually unplugging it at 80% means watching the battery level throughout the day.",
+      solution: "I built a Windows tray app in C that pauses charging at 80% and resumes it at 78%. It listens for power changes, checks that the pause took effect and lets me turn the limit off from the tray.",
+      note: "VoltGuard checks for a supported HP hardware and BIOS configuration at startup. The gallery illustrates its charging logic.",
+      tech: ["C", "Windows API", "WMI"],
+      github: "https://github.com/adhikshit23/VoltGuard",
+      screenshots: [
+        {
+          src: "voltguard/pause.svg",
+          label: "Pause diagram",
+          alt: "Charging from 78% through 79% to 80%, where VoltGuard requests a pause",
+        },
+        {
+          src: "voltguard/resume.svg",
+          label: "Resume diagram",
+          alt: "Charging stays paused at 79% and resumes when the battery reaches 78%",
+        },
+      ],
+    },
   ],
   certificates: [
     {

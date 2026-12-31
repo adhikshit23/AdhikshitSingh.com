@@ -21,6 +21,10 @@ I’m a Computer Science and Engineering undergraduate at Chitkara University. M
 
 [ConsoleVault](https://adhikshitsingh.vercel.app/#projects) is a student marketplace for gaming gear and hourly console rentals. The portfolio includes four screenshots, the problem we set out to solve, and links to the [demo](https://consolevault.vercel.app/) and [source](https://github.com/adhikshit23/Console-Vault). Checkout and bookings are simulated.
 
+[OmenX](https://github.com/adhikshit23/OmenX) is a Windows monitoring and cooling utility for a supported HP OMEN configuration. Its demo compares a custom fan minimum with sample cooling demand. The overlay previews come from the project documentation.
+
+[VoltGuard](https://github.com/adhikshit23/VoltGuard) is a Windows tray utility for limiting charging on supported HP hardware. Its demo and illustrated gallery show why charging can be active or paused at 79%. Both hardware demos use simulated inputs.
+
 ## Run locally
 
 The site uses HTML, CSS, and vanilla JavaScript. The Three.js bundle and fonts are included, so you can open [index.html](index.html) directly after cloning the repository.
@@ -47,7 +51,7 @@ For a local server, run `python -m http.server 8000 --bind 127.0.0.1` and open [
 
 To add a certificate, place its image in [certificates/](certificates/) and copy an entry in the `certificates` array in `profile.js`. Update the title, issuer, date, verification URL, and image path. Each entry in `projects` includes a problem, solution, and a list of screenshots with paths, captions, and alt text. To enable the résumé button, set `resume` to the PDF path or its public URL.
 
-Both projects use the same `showcase()` layout in [site.js](site.js). Edit `category`, `headline`, `intro`, and `localNote` in [profile.js](profile.js) to change the introduction. The optional `rental` settings supply the calculator values, and `sample` supplies the text for the ForenX integrity check. Omit both for a project without an interactive demo.
+All four projects use the same `showcase()` layout in [site.js](site.js). Edit `category`, `headline`, `intro`, and `localNote` in [profile.js](profile.js) to change the introduction. The optional `rental` settings supply the calculator values, and `sample` supplies the text for the ForenX integrity check. The control field selects cooling for OmenX or charging for VoltGuard.
 
 For faster loading, `photoPreview` and each certificate’s optional `thumbnail` point to smaller WebP copies in [previews/](previews/). Update or remove the preview path when replacing the original. The certificate dialog and full-size link always use `image`.
 
@@ -70,7 +74,7 @@ node docs/motion/measure.cjs
 
 To compare two versions, serve each on its own port and pass the two local URLs as arguments, with the baseline first. The [benchmark](docs/motion/measure.cjs) measures one initial and one repeat scroll in Chrome at desktop and phone sizes. It prints the blank tab’s frame rate for context. A low value there can limit what this test tells you about 60 FPS playback. Try the wheel, trackpad and touch interactions separately since the test sets scroll positions directly.
 
-Run `node docs/motion/projects.cjs` to check wheel scrolling through both projects. This [focused test](docs/motion/projects.cjs) accepts the same local URLs and opens each build in a fresh Chrome session. It scrolls down and back over the demos, then the galleries, then the demos again. It checks that the page reaches the end of Projects and returns to its starting position. The timing columns describe intervals between animation callbacks during movement. Compare runs on the same display under similar load.
+Run `node docs/motion/projects.cjs` to check wheel scrolling through all four projects. This [focused test](docs/motion/projects.cjs) accepts the same local URLs and opens each build in a fresh Chrome session. It scrolls down and back over the demos, then the galleries, then the demos again. It checks that the page reaches the end of Projects and returns to its starting position. The timing columns describe intervals between animation callbacks during movement. Compare runs on the same display under similar load.
 
 ### Rebuild the artwork
 

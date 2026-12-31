@@ -1,5 +1,6 @@
 const $ = (selector) => document.querySelector(selector);
 const icons = {
+  power: "M14 2 4 14h7l-1 8 10-12h-7l1-8Z",
   left: "M21 12H3m7-7-7 7 7 7",
   right: "M3 12h18m-7-7 7 7-7 7",
   code: "M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18",
@@ -166,14 +167,14 @@ else
     );
   };
 
-// The inline gallery and enlarged view share the same screenshot list.
+// The inline gallery and enlarged view share the same image list.
 function gallery(project, expanded = false) {
-  return `<div class="gallery${project.terminal ? " terminal" : ""}" aria-label="${esc(project.title)} screenshots" role="group">
-    ${expanded ? '<a class="screen" target="_blank" rel="noopener" aria-label="Open original screenshot in a new tab"></a>' : '<button class="screen" aria-label="Enlarge screenshot" aria-haspopup="dialog"></button>'}
+  return `<div class="gallery${project.terminal ? " terminal" : ""}" aria-label="${esc(project.title)} gallery" role="group">
+    ${expanded ? '<a class="screen" target="_blank" rel="noopener" aria-label="Open original image in a new tab"></a>' : '<button class="screen" aria-label="Enlarge image" aria-haspopup="dialog"></button>'}
     <div class="shot-controls">
-      <button class="circle" aria-label="Previous screenshot">${icon("left")}</button>
+      <button class="circle" aria-label="Previous image">${icon("left")}</button>
       <span aria-live="polite"></span>
-      <button class="circle" aria-label="Next screenshot">${icon("right")}</button>
+      <button class="circle" aria-label="Next image">${icon("right")}</button>
     </div></div>`;
 }
 function bindGallery(container, project, index = 0, expanded = false) {
@@ -211,7 +212,9 @@ function showcase(project) {
     ? evidencePanel()
     : project.rental
       ? rentalPanel(project.rental)
-      : "";
+      : project.control
+        ? hardwarePanel(project.control)
+        : "";
   const action = (href, title) =>
     href
       ? `<a class="pill glass" href="${esc(href)}">${title} ${icon("arrow")}</a>`
@@ -242,6 +245,63 @@ function showcase(project) {
       <div>${field("The problem", project.problem)}${field("Our solution", project.solution)}<small>${esc(project.note)}</small></div>
     </div>
   </article>`;
+}
+
+// Both hardware demos run entirely on sample inputs.
+function hardwarePanel(control) {
+  const cooling = control === "cooling";
+  const [min, max, step, value] = cooling ? [2500, 6000, 100, 3500] : [70, 90, 1, 78];
+  return `<div class="demo-panel rental hardware glass">
+    <div class="row">
+      <span class="rental-label">${icon(cooling ? "stack" : "power")} ${cooling ? "Custom cooling" : "Charge limiter"}</span>
+      <button type="button" disabled>Reset</button>
+    </div>
+    <div class="rental-time">
+      <label for="${control}">${cooling ? "CPU minimum" : "Battery level"} <strong></strong></label>
+      <input id="${control}" type="range" min="${min}" max="${max}" value="${value}" step="${step}">
+      <div class="row mono"><span>${min}${cooling ? " RPM" : "%"}</span><span>${max}${cooling ? " RPM" : "%"}</span></div>
+    </div>
+    <div class="row"><span>${cooling ? "CPU fan target" : "Pause at"}</span><span class="reading"></span></div>
+    <div class="row"><span>${cooling ? "GPU fan target" : "Resume at"}</span><span class="reading"></span></div>
+    <div class="row rental-total"><strong id="${control}-label">${cooling ? "Priority" : "Status"}</strong><output for="${control}" aria-labelledby="${control}-label"></output></div>
+  </div>`;
+}
+function bindHardware(el) {
+  const input = el.querySelector("input");
+  const cooling = input.id === "cooling";
+  const reset = el.querySelector("button");
+  const [first, second] = el.querySelectorAll(".reading");
+  const rpm = (n) => n.toLocaleString("en-US") + " RPM";
+  let paused = false;
+  function update() {
+    const n = input.valueAsNumber;
+    const label = cooling ? rpm(n) : n + "%";
+    input.setAttribute("aria-valuetext", label);
+    input.style.setProperty("--fill", ((n - input.min) / (input.max - input.min)) * 100 + "%");
+    el.querySelector("label strong").textContent = label;
+    reset.disabled = input.value === input.defaultValue;
+    const output = el.querySelector("output");
+    if (cooling) {
+      const target = Math.max(4200, n);
+      first.textContent = rpm(target);
+      second.textContent = rpm(target + 300);
+      output.value = n > 4200 ? "Custom minimum" : n < 4200 ? "Cooling demand" : "Equal";
+    } else {
+      // At 79% retain the last state, whichever direction we came from.
+      if (n >= 80) paused = true;
+      if (n <= 78) paused = false;
+      first.textContent = "80%";
+      second.textContent = "78%";
+      output.value = paused ? "Paused" : "Charging";
+    }
+  }
+  input.addEventListener("input", update);
+  reset.onclick = () => {
+    input.value = input.defaultValue;
+    input.focus({ preventScroll: true });
+    update();
+  };
+  update();
 }
 
 const rupees = (value) => "₹" + value.toLocaleString("en-IN");
@@ -478,6 +538,7 @@ p.projects.forEach((project) => {
   bindGallery(el.querySelector(".gallery"), project);
   if (project.sample) bindLab(el, project.sample);
   if (project.rental) bindRental(el, project.rental);
+  if (project.control) bindHardware(el.querySelector(".hardware"));
 });
 
 // Highlight only technologies credited by the project in profile.js.

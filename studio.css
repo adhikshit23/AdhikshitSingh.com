@@ -274,7 +274,7 @@ body:has(dialog[open]) header {
   pointer-events: none;
 }
 
-/* The two case studies share their heading, demo and gallery layout. */
+/* All case studies share their heading, demo and gallery layout. */
 #projects .content > .lab {
   padding: clamp(100px, 12vh, 150px) 0;
   scroll-margin-top: calc(0px - var(--bar));
@@ -282,10 +282,10 @@ body:has(dialog[open]) header {
   position: relative;
   isolation: isolate;
 }
-#projects .content > .lab:first-child {
+#projects .content > .lab:not(:last-child) {
   padding-bottom: 0;
 }
-.content > .lab#forenx {
+#projects .content > .lab + .lab {
   color-scheme: dark;
   --ink: #faf9f6;
   --sub: #d5deeb;
@@ -295,7 +295,7 @@ body:has(dialog[open]) header {
   color: var(--ink);
   margin-top: 90px;
 }
-body:not(:has(#environment.ready)) #forenx:before {
+body:not(:has(#environment.ready)) #projects .lab + .lab:before {
   content: "";
   position: absolute;
   inset: -60px calc(50% - 50vw);
@@ -480,6 +480,21 @@ body {
 }
 .rental-total output {
   color: #ffb797;
+}
+.hardware .rental-total output {
+  font-size: clamp(18px, 2vw, 30px);
+  text-align: right;
+}
+.hardware label {
+  gap: 8px;
+}
+.hardware label strong {
+  font-size: clamp(17px, 2vw, 30px);
+  white-space: nowrap;
+}
+#omenx .screen {
+  background: #101820;
+  padding: 14px;
 }
 #sample {
   display: block;

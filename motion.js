@@ -347,7 +347,7 @@ const journey = (() => {
     const about = range(gate - h * 0.74, gate - h * 0.14, y);
     const consoleLight = range(game.top - h * 0.55, game.top + h * 0.16, eye);
     const evidence = range(lab.top - h * 0.4, lab.top + h * 0.25, eye);
-    const study = range(lab.bottom - h * 0.23, lab.bottom + h * 0.19, eye);
+    const study = range(game.bottom - h * 0.23, game.bottom + h * 0.19, eye);
     const certificates = range(
       sections.certificates.top - h * 0.24,
       sections.certificates.top + h * 0.27,
@@ -376,7 +376,7 @@ const journey = (() => {
       chapter: about + skills + consoleLight + evidence + study + certificates,
       glow: 1 - leaving + arrival,
       labTop: (lab.top - y) / h,
-      labEnd: (lab.bottom - y) / h,
+      labEnd: (game.bottom - y) / h,
       gameTop: (game.top - y) / h,
       cool: evidence - study,
       manualWeight:
@@ -391,7 +391,7 @@ const journey = (() => {
       size / start.size +
       ")";
     document.body.classList.toggle("away", y > Math.min(h * 0.085, 65));
-    head.classList.toggle("on-night", y + 44 > game.top && y + 44 < lab.bottom);
+    head.classList.toggle("on-night", y + 44 > game.top && y + 44 < game.bottom);
     progress.style.transform = "scaleX(" + state.progress + ")";
     const active = blocks.findLast((b) => sections[b.id].top < eye)?.id;
     if (active !== selected) {

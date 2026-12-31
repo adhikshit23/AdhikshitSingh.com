@@ -1,16 +1,17 @@
-// Exercise real wheel input over the two demos and the screenshot column.
+// Exercise real wheel input over all four demos and the screenshot column.
 // Launch fresh for each build so the first page doesn't prime the GPU cache.
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 
 async function roundTrip(page, x) {
   await page.mouse.move(x, 406);
-  await page.evaluate(() => {
+  const steps = await page.evaluate(() => {
     const section = document.getElementById("projects");
     scrollTo({
       top: section.getBoundingClientRect().top + scrollY - innerHeight - 50,
       behavior: "instant",
     });
+    return Math.ceil((section.offsetHeight + 200) / 115);
   });
   await page.waitForTimeout(450);
   await page.evaluate(() => {
@@ -48,7 +49,7 @@ async function roundTrip(page, x) {
     };
   });
   for (const direction of [1, -1]) {
-    for (let i = 0; i < 36; i++) {
+    for (let i = 0; i < steps; i++) {
       await page.mouse.wheel(0, direction * 115);
       await page.waitForTimeout(32);
     }
