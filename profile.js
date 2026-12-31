@@ -50,6 +50,13 @@ const profile = {
   projects: [
     {
       title: "ConsoleVault",
+      category: "Gaming marketplace",
+      headline: "What would a game night cost?",
+      intro:
+        "Choose how long you’d like to rent a PS5. See the rental fee and how much you’d pay upfront, including the refundable deposit.",
+      localNote:
+        "This demo uses sample rates from ConsoleVault. It won’t book a console or take payment.",
+      rental: { console: "PS5", hourly: 250, minimum: 2, deposit: 1000 },
       problem:
         "Buying a console is expensive if you only want to play for a few hours. Students who already own one may have gear sitting idle and no easy way to offer it to other players.",
       solution:
@@ -83,6 +90,12 @@ const profile = {
     },
     {
       title: "ForenX",
+      category: "Digital evidence",
+      headline: "What happens if you change one letter?",
+      intro:
+        "Edit the sample and compare its SHA-256 digest with the original. Restore the text to verify it again.",
+      localNote:
+        "This browser demo illustrates the integrity check in the Java application. All text stays on this device.",
       sample:
         "Case 501 · Evidence 2\nServer access log\nSent to the forensic lab for analysis.",
       terminal: true,

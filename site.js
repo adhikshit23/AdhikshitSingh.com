@@ -192,17 +192,88 @@ function bindGallery(container, project, index = 0, expanded = false) {
     };
   update(0);
 }
+// Use the same case study layout for every project. Each demo owns its controls.
 function showcase(project) {
-  if (project.sample) return labSection(project);
-  return `<article class="showcase" id="${esc(project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}">
-    ${gallery(project)}
-    <div><h3>${esc(project.title)}</h3>
-    ${tags(project.tech)}
-    ${field("The problem", project.problem)}
-    ${field("Our solution", project.solution)}
-    <small>${esc(project.note)}</small>
-    <div class="buttons">${project.demo ? link("Live demo", project.demo) : ""}${link("GitHub", project.github)}</div>
-    </div></article>`;
+  const id = project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const panel = project.sample
+    ? evidencePanel()
+    : project.rental
+      ? rentalPanel(project.rental)
+      : "";
+  const action = (href, title) =>
+    href
+      ? `<a class="pill glass" href="${esc(href)}">${title} ${icon("arrow")}</a>`
+      : "";
+  return `<article id="${id}" class="lab" aria-labelledby="${id}-title">
+    <div class="lab-top">
+      <div>
+        <div class="mono lab-label"><span></span>${esc(project.category || "Project")}</div>
+        <h3 id="${id}-title">${esc(project.title)}<span>.</span></h3>
+        ${tags(project.tech)}
+      </div>
+      <div class="orbit-slot" aria-hidden="true"></div>
+    </div>
+    <div class="experiment">
+      <div class="lab-intro">
+        ${project.headline ? `<h4>${esc(project.headline)}</h4>` : ""}
+        ${project.intro ? `<p>${esc(project.intro)}</p>` : ""}
+        ${project.localNote ? `<p class="local-note">${esc(project.localNote)}</p>` : ""}
+        <div class="buttons">
+          ${action(project.demo, "Live demo")}
+          ${action(project.github, "View on GitHub")}
+        </div>
+      </div>
+      ${panel}
+    </div>
+    <div class="showcase case-notes">
+      ${gallery(project)}
+      <div>${field("The problem", project.problem)}${field("Our solution", project.solution)}<small>${esc(project.note)}</small></div>
+    </div>
+  </article>`;
+}
+
+const rupees = (value) => "₹" + value.toLocaleString("en-IN");
+function rentalPanel(rental) {
+  const { console: system, hourly, minimum, deposit } = rental;
+  return `<div class="demo-panel rental glass">
+    <div class="row">
+      <span class="rental-label"><svg width="22" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 6h8q4 0 5 5l1 6c.4 3-2 4-4 2l-3-3H9l-3 3c-2 2-4.4 1-4-2l1-6q1-5 5-5Z"/><path d="M6 11h4m-2-2v4m7-1h.2M18 10h.2"/></svg>${esc(system)} rental</span>
+      <button type="button" class="reset-rental" disabled>Reset</button>
+    </div>
+    <div class="rental-time">
+      <label for="rental-hours">Play time <strong></strong></label>
+      <input id="rental-hours" type="range" min="${minimum}" max="12" value="${minimum}" step="1">
+      <div class="row mono"><span>${minimum} h</span><span>12 h</span></div>
+    </div>
+    <div class="row"><span>Rental fee · ${rupees(hourly)}/hour</span><span class="rental-fee"></span></div>
+    <div class="row"><span>Refundable deposit</span><span>${rupees(deposit)}</span></div>
+    <div class="row rental-total"><strong id="rental-sum">Total upfront</strong><output for="rental-hours" aria-labelledby="rental-sum"></output></div>
+  </div>`;
+}
+
+function bindRental(section, { hourly, deposit, minimum }) {
+  const hours = section.querySelector("input[type=range]");
+  const reset = section.querySelector(".reset-rental");
+  const duration = section.querySelector(".rental-time strong");
+  const fee = section.querySelector(".rental-fee");
+  const total = section.querySelector("output");
+  function update() {
+    const time = hours.valueAsNumber;
+    const fraction = (time - minimum) / (Number(hours.max) - minimum);
+    hours.style.setProperty("--fill", fraction * 100 + "%");
+    duration.textContent = time + (time === 1 ? " hour" : " hours");
+    hours.setAttribute("aria-valuetext", duration.textContent);
+    fee.textContent = rupees(time * hourly);
+    total.value = rupees(time * hourly + deposit);
+    reset.disabled = time === minimum;
+  }
+  hours.addEventListener("input", update);
+  reset.onclick = () => {
+    hours.value = minimum;
+    hours.focus({ preventScroll: true });
+    update();
+  };
+  update();
 }
 
 function cards(type) {
@@ -388,6 +459,7 @@ p.projects.forEach((project) => {
   );
   bindGallery(el.querySelector(".gallery"), project);
   if (project.sample) bindLab(el, project.sample);
+  if (project.rental) bindRental(el, project.rental);
 });
 
 // Highlight only technologies credited by the project in profile.js.

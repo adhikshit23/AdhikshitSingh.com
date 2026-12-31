@@ -52,7 +52,7 @@ const journey = (() => {
     selected = "",
     velocity = 0,
     entrance,
-    trigger,
+    panelMotion,
     paused = false;
   let cursor,
     letters = [],
@@ -111,7 +111,12 @@ const journey = (() => {
       Math.max(w * 0.53, left + bridge / 2),
     );
     const slots = [],
-      orbit = rect($(".orbit-slot"));
+      orbits = [...document.querySelectorAll(".orbit-slot")].map(rect);
+    // Keep the two approaches separate even on a tall portrait display.
+    const orbitHeight = Math.min(
+      h,
+      ...orbits.slice(1).map((slot, i) => (slot.top - orbits[i].top) / 2),
+    );
     // Each entry is an actual empty rectangle beside the copy. At its edges
     // the shape folds into the page margin before passing a heading or link.
     function slot(id, top, bottom, span, scale, depth) {
@@ -192,7 +197,8 @@ const journey = (() => {
       game,
       contact,
       slots,
-      orbit,
+      orbits,
+      orbitHeight,
       rail,
       bead,
       compact,
@@ -233,7 +239,8 @@ const journey = (() => {
       game,
       contact,
       slots,
-      orbit,
+      orbits,
+      orbitHeight,
       rail,
       bead,
       compact,
@@ -291,19 +298,26 @@ const journey = (() => {
         );
         const anchor = mix(h * 0.53, stop, arrival);
         cy = mix(gate - depart, anchor, range(depart, depart + h * 0.6, y));
-        // The lab has its own inset above the editor. Follow it in document
-        // space only while inside the viewport, entering via the clear margin.
-        const labY = orbit.top + orbit.height / 2 - y;
-        const enter = range(h * 0.7, h * 1.36, labY),
-          exit = range(0, h * 0.68, 126 - labY);
-        const intoLab = (1 - enter) * (1 - exit);
-        cy = mix(cy, Math.min(h * 0.7, Math.max(126, labY)), intoLab);
-        const inSlot =
-          range(126, Math.min(228, orbit.height / 2 + 114), labY) *
-          (1 - range(h * 0.45, h * 0.7, labY));
-        x = mix(rail, orbit.left + orbit.width / 2, inSlot);
-        size = mix(bead, Math.min(orbit.width * 0.91, h * 0.31), inSlot);
-        depth = mix(0.55, 0.2, inSlot);
+        // Enter each project heading from the clear margin, then leave
+        // before the demo and gallery reach the sculpture.
+        for (const orbit of orbits) {
+          const slotY = orbit.top + orbit.height / 2 - y;
+          if (slotY > orbitHeight * 1.36 || slotY < 126 - orbitHeight * 0.68)
+            continue;
+          const enter = range(orbitHeight * 0.7, orbitHeight * 1.36, slotY),
+            exit = range(0, orbitHeight * 0.68, 126 - slotY);
+          cy = mix(
+            cy,
+            Math.min(orbitHeight * 0.7, Math.max(126, slotY)),
+            (1 - enter) * (1 - exit),
+          );
+          const inSlot =
+            range(126, Math.min(228, orbit.height / 2 + 114), slotY) *
+            (1 - range(orbitHeight * 0.45, orbitHeight * 0.7, slotY));
+          x = mix(rail, orbit.left + orbit.width / 2, inSlot);
+          size = mix(bead, Math.min(orbit.width * 0.91, h * 0.31), inSlot);
+          depth = mix(0.55, 0.2, inSlot);
+        }
         const position = y + cy;
         for (const s of slots) {
           const clearance = Math.min(position - s.top, s.bottom - position);
@@ -539,25 +553,30 @@ const journey = (() => {
       clear();
       velocity = 0;
     }
-    trigger?.scrollTrigger?.kill();
-    trigger?.kill();
+    panelMotion?.revert();
     if (state.playing) {
-      trigger = gsap.fromTo(
-        ".experiment .bench",
-        { y: 22, scale: 0.984 },
-        {
-          y: 0,
-          scale: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".experiment",
-            start: "top 94%",
-            end: "top 59%",
-            scrub: true,
-          },
-        },
-      );
-    } else gsap.set(".experiment .bench", { clearProps: "transform" });
+      panelMotion = gsap.context(() => {
+        for (const panel of document.querySelectorAll(
+          ".experiment .demo-panel",
+        )) {
+          gsap.fromTo(
+            panel,
+            { y: 22, scale: 0.984 },
+            {
+              y: 0,
+              scale: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: panel.closest(".experiment"),
+                start: "top 94%",
+                end: "top 59%",
+                scrub: true,
+              },
+            },
+          );
+        }
+      });
+    }
     previous = -1;
     state.onMode?.();
   }
@@ -634,8 +653,7 @@ const journey = (() => {
     if (e.persisted) return;
     gsap.ticker.remove(frame);
     ScrollTrigger.removeEventListener("refresh", invalidate);
-    trigger?.scrollTrigger?.kill();
-    trigger?.kill();
+    panelMotion?.revert();
     entrance?.kill();
     events.abort();
     observer.disconnect();

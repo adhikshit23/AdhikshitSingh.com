@@ -10,6 +10,7 @@ I’m a Computer Science and Engineering undergraduate at Chitkara University. M
 
 - **Interactive 3D artwork.** Drag the sculpture or focus it and use the arrow keys to rotate it. The controls below switch between Trefoil, Ripple, and Orbit. Pause motion from the navigation bar.
 - **Skills.** Select a chip to see which featured projects list it. Select it again to clear the highlight.
+- **ConsoleVault rental demo.** Adjust the PS5 rental duration to see the fee and refundable deposit separately. The calculator uses sample values from the rental form screenshot and makes no booking.
 - **ForenX browser demo.** Edit the sample to compare its SHA-256 digest against the original. Restore the text to verify it again. This demonstration runs locally using Web Crypto on HTTPS or localhost. The screenshots show the separate Java application.
 - **Certificate gallery.** Open any of the five certificates to see the original image and verify it on Coursera. Use the left and right arrow keys to browse, then press Escape to close.
 - **Display preferences.** The site remembers the selected theme, respects reduced-motion preferences, and shows a static illustration when WebGL 2 is unavailable.
@@ -45,6 +46,8 @@ For a local server, run `python -m http.server 8000 --bind 127.0.0.1` and open [
 | [forenx-demo.js](forenx-demo.js) | Browser demo, verification states, and restore control |
 
 To add a certificate, place its image in [certificates/](certificates/) and copy an entry in the `certificates` array in `profile.js`. Update the title, issuer, date, verification URL, and image path. Each entry in `projects` includes a problem, solution, and a list of screenshots with paths, captions, and alt text. To enable the résumé button, set `resume` to the PDF path or its public URL.
+
+Both projects use the same `showcase()` layout in [site.js](site.js). Edit `category`, `headline`, `intro`, and `localNote` in [profile.js](profile.js) to change the introduction. The optional `rental` settings supply the calculator values, and `sample` supplies the text for the ForenX integrity check. Omit both for a project without an interactive demo.
 
 For faster loading, `photoPreview` and each certificate’s optional `thumbnail` point to smaller WebP copies in [previews/](previews/). Update or remove the preview path when replacing the original. The certificate dialog and full-size link always use `image`.
 

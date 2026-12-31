@@ -82,7 +82,7 @@ function createGlass() {
     tabSizes,
     tabMotion;
   const active = new Map();
-  const controls = ".pill, .circle, .chip, .card, .glass.bench, .bar";
+  const controls = ".pill, .circle, .chip, .card, .glass.demo-panel, .bar";
   function optics() {
     for (const dispose of filters) dispose();
     filters = [];
@@ -143,7 +143,7 @@ function createGlass() {
       scroll: scrollY,
       fixed: el === bar || bar.contains(el) || modal.contains(el),
       card: el.matches(".card"),
-      flexible: el !== bar && !el.matches(".bench"),
+      flexible: el !== bar && !el.matches(".demo-panel"),
       chip: el.matches(".chip"),
       lift: 0,
       x: 0,
@@ -216,7 +216,7 @@ function createGlass() {
         e.button !== 0 ||
         !e.isPrimary ||
         el === bar ||
-        el.matches(".bench")
+        el.matches(".demo-panel")
       )
         return;
       const obj = acquire(el);

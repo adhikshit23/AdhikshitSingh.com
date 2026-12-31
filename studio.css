@@ -258,7 +258,17 @@ body:has(dialog[open]) header {
   pointer-events: none;
 }
 
-/* Evidence lab. The WebGL wash reaches full density under this content. */
+/* The two case studies share their heading, demo and gallery layout. */
+#projects .content > .lab {
+  padding: clamp(100px, 12vh, 150px) 0;
+  scroll-margin-top: calc(0px - var(--bar));
+  border: 0;
+  position: relative;
+  isolation: isolate;
+}
+#projects .content > .lab:first-child {
+  padding-bottom: 0;
+}
 .content > .lab#forenx {
   color-scheme: dark;
   --ink: #faf9f6;
@@ -268,13 +278,8 @@ body:has(dialog[open]) header {
   --edge: 182 215 255;
   color: var(--ink);
   margin-top: 90px;
-  padding: clamp(100px, 12vh, 150px) 0;
-  scroll-margin-top: calc(0px - var(--bar));
-  border: 0;
-  position: relative;
-  isolation: isolate;
 }
-.lab:before {
+#forenx:before {
   content: "";
   position: absolute;
   inset: -60px calc(50% - 50vw);
@@ -290,10 +295,9 @@ body:has(dialog[open]) header {
 body {
   overflow-x: clip;
 }
-body:not(:has(#environment.ready)) .lab:before {
+body:not(:has(#environment.ready)) #forenx:before {
   background: #091222;
 }
-.lab-top,
 .experiment {
   display: grid;
   grid-template-columns: 0.87fr 1.13fr;
@@ -331,9 +335,7 @@ body:not(:has(#environment.ready)) .lab:before {
   padding: 4px 12px;
 }
 .orbit-slot {
-  width: min(90%, 300px);
-  height: 100%;
-  justify-self: center;
+  display: none;
 }
 .experiment {
   margin: clamp(28px, 4vh, 64px) 0 100px;
@@ -351,11 +353,12 @@ body:not(:has(#environment.ready)) .lab:before {
 .local-note {
   font-size: 15px;
 }
-.lab-intro .pill {
-  width: max-content;
+.lab-intro .buttons {
+  flex-wrap: wrap;
+  gap: 12px;
   margin-top: 28px;
 }
-.bench {
+.demo-panel {
   padding: 10px clamp(18px, 2.4vw, 36px) 24px;
   border-radius: 26px;
   min-width: 0;
@@ -366,24 +369,102 @@ body:not(:has(#environment.ready)) .lab:before {
     inset 0 1px 0 #d2ebff3b;
 }
 .bench label,
-.bench button {
+.rental-label,
+.demo-panel button {
   display: flex;
   gap: 9px;
   align-items: center;
   font-size: 14px;
 }
-.bench label {
+.bench label,
+.rental-label {
   font-family: Plex, monospace;
 }
-.bench button {
+.demo-panel button {
   min-height: 48px;
 }
-.bench button:disabled {
+.demo-panel button:disabled {
   color: #acb6cc;
   cursor: default;
 }
-.bench button:enabled:hover {
+.demo-panel button:enabled:hover {
   color: #ffbea6;
+}
+.rental {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.rental-time {
+  margin: 0 0 24px;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #0c071a88;
+}
+.rental-time label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rental-time strong,
+.rental-total output {
+  font-size: clamp(24px, 2.25vw, 38px);
+  font-weight: 720;
+  letter-spacing: -0.045em;
+}
+.rental-time input {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--orange);
+  cursor: pointer;
+  margin: 6px 0 0;
+  display: block;
+}
+@media (forced-colors: none) {
+  .rental-time input {
+    appearance: none;
+    background: linear-gradient(
+        to right,
+        var(--orange) var(--fill),
+        #ffffff38 var(--fill)
+      )
+      center / 100% 4px no-repeat;
+  }
+  .rental-time input::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(145deg, #ff9d77, var(--orange) 60%);
+    border: 1px solid #ffb596;
+    border-radius: 50%;
+    box-shadow: 0 2px 12px #ff571d55;
+  }
+  .rental-time input::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    background: linear-gradient(145deg, #ff9d77, var(--orange) 60%);
+    border: 1px solid #ffb596;
+    border-radius: 50%;
+    box-shadow: 0 2px 12px #ff571d55;
+  }
+}
+.rental .row {
+  gap: 6px;
+}
+.rental > .row + .row {
+  margin-top: 12px;
+}
+.rental-time .mono,
+.rental > .row + .row > span:first-child {
+  color: var(--sub);
+}
+.rental > .row.rental-total {
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  padding-top: 14px;
+}
+.rental-total output {
+  color: #ffb797;
 }
 #sample {
   display: block;
@@ -469,7 +550,6 @@ body:not(:has(#environment.ready)) .lab:before {
     box-shadow: 0 20px 60px #0002;
     padding: 18px 30px;
   }
-  .lab-top,
   .experiment {
     gap: 32px;
   }
@@ -484,10 +564,6 @@ body:not(:has(#environment.ready)) .lab:before {
   }
   .lab-intro p {
     max-width: 100%;
-  }
-  .lab-top {
-    grid-template-columns: 1fr 28%;
-    gap: 4px;
   }
   .lab h3 {
     font-size: clamp(50px, 14vw, 94px);
@@ -582,15 +658,6 @@ body:not(:has(#environment.ready)) .lab:before {
   }
   .lab .local-note {
     font-size: 14px;
-  }
-  .lab-top .tags {
-    width: 90vw;
-  }
-  .lab-top {
-    grid-template-columns: 70% 30%;
-  }
-  .orbit-slot {
-    height: 68%;
   }
   .lab-label {
     font-size: 9px;
@@ -789,6 +856,8 @@ html:has(.paused) {
 }
 #projects {
   color-scheme: dark;
+  gap: 8px;
+  scroll-margin-top: calc(0px - var(--bar));
   --ink: #faf9f6;
   --line: #ffffff40;
   --sub: #dbd6e5;
@@ -816,16 +885,40 @@ html:has(.paused) {
 body:not(:has(#environment.ready)) #projects:before {
   background: #1a1525;
 }
-#projects .showcase .link {
-  margin-top: 8px;
-}
 #projects .circle:focus-visible,
 #projects .link:focus-visible {
   outline-color: #ffbea6;
 }
-#consolevault h3 {
-  font-size: clamp(36px, 4.6vw, 78px);
-  letter-spacing: -0.064em;
+@media (max-width: 1050px) {
+  #consolevault h3 {
+    font-size: min(13vw, 94px);
+  }
+}
+@media (max-width: 1100px) {
+  .lab-intro .pill {
+    padding-inline: 16px;
+    gap: 8px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 480px) {
+  .rental {
+    font-size: 14px;
+  }
+  .rental-time {
+    padding: 12px 16px;
+  }
+  .lab-intro .buttons {
+    gap: 8px;
+  }
+  .lab-intro .pill {
+    font-size: 13px;
+    min-height: 48px;
+    padding-inline: 12px;
+  }
+  .lab-top .tags {
+    gap: 6px;
+  }
 }
 #education {
   border-top: 0;
@@ -854,9 +947,11 @@ body:not(:has(#environment.ready)) #projects:before {
 @media (min-width: 1051px) {
   .lab-top {
     display: flex;
+    align-items: center;
     gap: 5%;
   }
   .orbit-slot {
+    display: block;
     order: -1;
     width: min(18vw, 250px);
     height: min(18vw, 250px);
@@ -1231,6 +1326,12 @@ nav a:hover:after {
   }
 }
 @media (max-width: 355px) {
+  .lab-top .tags {
+    gap: 4px;
+  }
+  .lab-top .tags span {
+    padding-inline: 6px;
+  }
   .bar .actions .pill {
     font-size: 11px;
     padding: 0 8px;
