@@ -184,6 +184,8 @@ function bindGallery(container, project, index = 0, expanded = false) {
     index = (index + step + shots.length) % shots.length;
     const shot = shots[index];
     screen.innerHTML = image(shot.src, shot.alt, expanded || step !== 0);
+    if (step && matchMedia("(max-width:760px)").matches)
+      screen.style.setProperty("--slide-from", step > 0 ? "12%" : "-12%");
     if (expanded) screen.href = shot.src;
     container.querySelector("[aria-live]").textContent =
       `${index + 1} / ${shots.length} · ${shot.label}`;
@@ -192,6 +194,32 @@ function bindGallery(container, project, index = 0, expanded = false) {
     .querySelectorAll(".circle")
     .forEach((btn, i) => (btn.onclick = () => update(i ? 1 : -1)));
   const keys = expanded ? modal : container;
+  // Let the browser own vertical scroll and pinch zoom. A horizontal swipe
+  // changes the frame without also opening the enlarged view or original.
+  let start, swiped = false;
+  screen.addEventListener("pointerdown", (event) => {
+    swiped = false;
+    start = null;
+    if (!event.isPrimary || event.pointerType !== "touch" ||
+        !matchMedia("(max-width:760px)").matches) return;
+    screen.setPointerCapture(event.pointerId);
+    start = event;
+  });
+  screen.addEventListener("pointercancel", () => { start = null; });
+  screen.addEventListener("pointerup", (event) => {
+    if (event.pointerId !== start?.pointerId) return;
+    const dx = event.clientX - start.clientX, dy = event.clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) < Math.max(36, 1.5 * Math.abs(dy))) return;
+    swiped = true;
+    update(dx < 0 ? 1 : -1);
+  });
+  screen.addEventListener("click", (event) => {
+    if (!swiped || !event.detail) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    swiped = false;
+  }, true);
   keys.onkeydown = (e) => {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();

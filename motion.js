@@ -21,6 +21,7 @@ const journey = (() => {
   const listen = (el, name, fn) =>
     el.addEventListener(name, fn, { signal: events.signal });
   const desktop = matchMedia("(min-width:1051px) and (min-height:540px)");
+  const narrow = matchMedia("(max-width:760px)");
   const wheel = matchMedia(
     "(min-width:1051px) and (pointer:fine) and (hover:hover)",
   );
@@ -55,6 +56,8 @@ const journey = (() => {
     panelMotion,
     paused = false;
   let cursor,
+    restingTurn = 0,
+    phoneTime = 0,
     letters = [],
     lit = -1,
     sweep = -1;
@@ -256,13 +259,40 @@ const journey = (() => {
       cy,
       size,
       depth = 0.4,
-      returning = 0;
+      returning = 0,
+      phoneTurn = 0,
+      phoneForm = 0;
     if (compact) {
       const lift = range(0, Math.max(80, start.y - dock.y - 32), y);
       x = mix(start.x, dock.x, lift);
       cy = dock.y + Math.max(0, start.y - y - dock.y);
       size = mix(start.size, dock.size, lift);
       depth = 0.45 * lift;
+      if (layout.phone && state.playing) {
+        phoneTurn = 0.72 * Math.sin(Math.PI * lift);
+        // Shrink at the dock, then unfold in the free space beside the
+        // project label. Never sweep across the copy or the demo controls.
+        for (const [i, slot] of orbits.entries()) {
+          if (!slot.width) continue;
+          const mid = slot.top + slot.height / 2 - y;
+          const travel = Math.min(h * 0.22, 164);
+          const enter = range(h * 0.86 - travel, h * 0.86, mid);
+          const exit = range(dock.y, dock.y + slot.height, mid);
+          if (enter === 1 || !exit) continue;
+          const open = 1 - enter;
+          const reveal = ease((open - 0.4) / 0.6);
+          const unfold = reveal * exit;
+          const target = slot.left + slot.width / 2;
+          x = mix(dock.x, target, unfold);
+          cy = mix(dock.y, mid, ease((open - 0.32) / 0.08));
+          size = mix(dock.size, 1, ease(open / 0.32));
+          size = mix(size, mix(dock.size, slot.width * 0.94, exit), reveal);
+          depth = mix(depth, 0.06, unfold);
+          phoneTurn = unfold * (0.35 + 1.15 * (1 - mid / h));
+          phoneForm = -(2 - Math.abs(2 - i % 4)) * unfold;
+          break;
+        }
+      }
       const closing = layout.closing;
       if (closing.begin < end - 60 && closing.y > 150) {
         returning = range(closing.begin, end, y);
@@ -364,7 +394,7 @@ const journey = (() => {
       size,
       depth,
       progress: y / end,
-      form: clamp(about - arrival) + clamp(consoleLight - study),
+      form: clamp(about - arrival) + clamp(consoleLight - study) + phoneForm,
       turn:
         0.26 * about +
         0.22 * skills -
@@ -372,7 +402,8 @@ const journey = (() => {
         0.21 * evidence +
         0.22 * study -
         0.32 * certificates -
-        0.14 * arrival,
+        0.14 * arrival +
+        phoneTurn,
       chapter: about + skills + consoleLight + evidence + study + certificates,
       glow: 1 - leaving + arrival,
       labTop: (lab.top - y) / h,
@@ -382,6 +413,7 @@ const journey = (() => {
       manualWeight:
         1 - range(layout.hero.bottom - 110, layout.hero.bottom + 130, y),
     });
+    restingTurn = state.turn;
     handle.style.transform =
       "translate3d(" +
       (x - size / 2) +
@@ -559,9 +591,28 @@ const journey = (() => {
   });
   modalChange.observe(modal, { attributes: true, attributeFilter: ["open"] });
 
+  // Reveal each group once, without hiding content before JS initializes.
+  let reveals;
+  function phoneReveals() {
+    reveals?.disconnect();
+    if (!narrow.matches || !state.playing || !window.IntersectionObserver) return;
+    reveals = new IntersectionObserver((entries, observer) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        target.classList.add("phone-enter");
+      }
+    }, { rootMargin: "0px 0px -24px" });
+    document.querySelectorAll(
+      ".section-head, .bio, #skills .row, .lab-top, .lab-intro, .showcase .gallery, " +
+      "#education article, #certificates .card, #experience article, #contact .row",
+    ).forEach((el) => reveals.observe(el));
+  }
+  listen(narrow, "change", phoneReveals);
   function mode() {
     state.playing = !quiet.matches && !paused;
     document.body.classList.toggle("paused", !state.playing);
+    phoneReveals();
     glass.enable(state.playing);
     quote.classList.toggle("lit", state.playing);
     scrolling();
@@ -629,6 +680,14 @@ const journey = (() => {
       compose(y);
       previous = y;
     }
+    // Use the renderer's clock so the idle rotation fades into the scroll
+    // motion without a second animation loop or a jump after a hidden tab.
+    if (layout.phone && state.playing && y < layout.start.y) {
+      phoneTime += dt;
+      state.turn = restingTurn +
+        (0.22 * Math.sin(phoneTime * 0.84) - 0.56 * Math.exp(-phoneTime * 3)) *
+        (1 - ease(y / layout.start.y));
+    }
     weights();
     glass.frame(dt, changed);
     state.render?.(dt, changed);
@@ -674,6 +733,7 @@ const journey = (() => {
     entrance?.kill();
     events.abort();
     observer.disconnect();
+    reveals?.disconnect();
     modalChange.disconnect();
     glass.destroy();
     lenis?.destroy();

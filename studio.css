@@ -1491,3 +1491,90 @@ header.compact .bar:before {
 [data-theme="dark"] .philosophy strong {
   color: var(--orange);
 }
+
+/* Phone layout. Keep project titles full-width and reserve a clear path
+   between the project label and the dock for the live sculpture. */
+@media (max-width: 519px) and (prefers-reduced-motion: no-preference),
+  (max-width: 760px) and (min-height: 541px) and (prefers-reduced-motion: no-preference) {
+  body:not(.no-gl) .lab-top {
+    --orbit: clamp(70px, 22vw, 112px);
+    position: relative;
+  }
+  body:not(.no-gl) .lab-top .lab-label {
+    min-height: var(--orbit);
+    padding-right: calc(var(--orbit) + 6px);
+  }
+  body:not(.no-gl) .lab-top .orbit-slot {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--orbit);
+    height: var(--orbit);
+    pointer-events: none;
+  }
+}
+@media (max-width: 760px) {
+  .gallery .screen {
+    touch-action: pan-y pinch-zoom;
+  }
+  .gallery .screen img {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  body:not(.paused) {
+    .phone-enter:is(.bio, .row, .lab-intro, article, .card, .gallery),
+    .phone-enter > :is(h2, .portrait),
+    .phone-enter.lab-top :is(h3, .tags),
+    .phone-enter .chip {
+      animation: phone-rise 620ms var(--ease) backwards;
+    }
+    .phone-enter .portrait, .phone-enter.lab-top .tags {
+      animation-delay: 90ms;
+    }
+    .phone-enter .chip:nth-child(2) { animation-delay: 45ms; }
+    .phone-enter .chip:nth-child(3) { animation-delay: 90ms; }
+    .phone-enter .chip:nth-child(n+4) { animation-delay: 135ms; }
+    .phone-enter .label:before, .phone-enter .lab-label span {
+      transform-origin: left;
+      animation: phone-line 600ms var(--ease);
+    }
+    nav.open {
+      transform-origin: 90% 0;
+      animation: phone-menu 320ms var(--ease);
+    }
+    nav.open a {
+      animation: phone-rise 380ms var(--ease) backwards;
+    }
+    nav.open a:nth-child(n+3) { animation-delay: 45ms; }
+    nav.open a:nth-child(n+5) { animation-delay: 90ms; }
+    .drag svg {
+      animation: phone-drag 2.4s ease-in-out 1s 3;
+    }
+    .gallery .screen img {
+      animation: phone-slide 380ms var(--ease);
+    }
+    :is(.circle, .chip, .pill):active {
+      scale: 0.95;
+    }
+  }
+  @keyframes phone-rise {
+    from { opacity: 0.18; translate: 0 24px; }
+  }
+  @keyframes phone-line {
+    from { scale: 0 1; }
+  }
+  @keyframes phone-menu {
+    from { opacity: 0; scale: 0.94 0.85; }
+  }
+  @keyframes phone-drag {
+    25% { translate: -6px 0; }
+    55% { translate: 6px 0; }
+    80% { translate: 0 0; }
+  }
+  @keyframes phone-slide {
+    from { opacity: 0.4; translate: var(--slide-from, 0) 0; }
+  }
+}
